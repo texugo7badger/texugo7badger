@@ -10,27 +10,25 @@
 
 ## Projects
 
+Every project below is represented by an animated SVG — the work itself, not a mockup. Public links land on **Dec 15**; until then, no fake links.
+
 ### OLYMPUS — public · AGPL-3.0 · TypeScript · Electron + Next.js
 
 > A 10-god multi-agent workspace: plan, dispatch and verify real projects.
 
-**Repo:** [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS) · **Demo:** [texugo7badger.github.io/portfolio-demos/olympus](https://texugo7badger.github.io/portfolio-demos/olympus/)
+**Repo:** [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS)
 
 *Everything OLYMPUS does, I do too. It's organic, alive, always updated — and always free.*
 
-### AIME — private repo · open demo
+### AIME — private repo
 
-An anime discovery app: a swipe deck that shapes a live taste profile, an energy budget that decides when it's time to stop watching, and my own auth — no third-party identity provider. The repository stays private; the interaction is rebuilt as a working demo.
-
-**Demo:** [texugo7badger.github.io/portfolio-demos/aime](https://texugo7badger.github.io/portfolio-demos/aime/)
+An anime discovery app: a swipe deck that shapes a live taste profile, an energy budget that decides when it's time to stop watching, and my own auth — no third-party identity provider.
 
 <img src="assets/aime-deck.svg" width="480" alt="AIME swipe deck — taste meter filling to 87%">
 
-### 7badger — private repo · public site when the VPS goes live (Dec 15)
+### 7badger — private repo
 
-The studio itself: a software & automation shop. Custom systems from the database schema to the browser pixel, AI agents for support and intake (**Faro**, **Guarda**, **Toca**), and pipelines for leads, clients and support. The public site ships with the VPS deploy; until then, the demo shows what the studio is about — never its internals.
-
-**Demo:** [texugo7badger.github.io/portfolio-demos/7badger](https://texugo7badger.github.io/portfolio-demos/7badger/)
+The studio itself: a software & automation shop — custom systems from the database schema to the browser pixel, AI agents for support and intake (**Faro**, **Guarda**, **Toca**), and pipelines for leads, clients and support.
 
 <img src="assets/badger-signal.svg" width="720" alt="7badger signal field — diagonal wave across the point grid">
 
@@ -50,9 +48,9 @@ Honest, qualitative, and tied to what actually exists here — no invented perce
 | Language | Level | Where it shows |
 | --- | --- | --- |
 | TypeScript | **production** | OLYMPUS (Electron + Next.js), AIME app, 7badger site interaction layer (esbuild) |
-| JavaScript | **production** | the interactive demos — canvas signal field, deck physics, orchestration simulator |
+| JavaScript | **production** | 7badger site runtime — canvas scripts, build tooling and browser interactions in this lane |
 | Docker | **production** | multi-stage images + Traefik deploy for 7badger.com (Dockerfile, compose, healthcheck) |
-| CSS | **production** | token-first design system across the site and demos (graphite layers, single amber accent) |
+| CSS | **production** | token-first design system across the site (graphite layers, single amber accent) |
 | Rust | **working** | axum web server for 7badger.com — fmt/clippy/test gated in CI, deploy pending |
 | SQL | **working** | AIME data layer (Prisma + SQLite); Postgres schema design for studio systems |
 | Python | **learning** | automation scripts and experiments; not yet in shipped work |
@@ -75,9 +73,9 @@ Beyond what's pinned here, most of my work is private: automation pipelines, AI 
 
 **Engenheiro de software & construtor de automações — agentes, integrações, sistemas sob medida.**
 
-- **OLYMPUS** (público, AGPL-3.0, TypeScript · Electron + Next.js) — workspace multiagente com 10 deuses: planeja, despacha e verifica projetos de verdade. Tudo que o OLYMPUS faz, eu faço; ele é orgânico, vivo, sempre atualizado — e sempre free. Repo: [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS) · demo: [texugo7badger.github.io/portfolio-demos/olympus](https://texugo7badger.github.io/portfolio-demos/olympus/).
-- **AIME** (repo privado, demo aberta) — app de descoberta de anime: swipe deck, perfil de gosto vivo, orçamento de energia e auth própria. O código fica privado; a interação vive na demo: [texugo7badger.github.io/portfolio-demos/aime](https://texugo7badger.github.io/portfolio-demos/aime/).
-- **7badger** (repo privado, site público quando a VPS entrar em 15/dez) — estúdio de software e automações: sistemas sob medida, agentes de IA (Faro, Guarda, Toca), leads, clientes e suporte. Demo: [texugo7badger.github.io/portfolio-demos/7badger](https://texugo7badger.github.io/portfolio-demos/7badger/).
+- **OLYMPUS** (público, AGPL-3.0, TypeScript · Electron + Next.js) — workspace multiagente com 10 deuses: planeja, despacha e verifica projetos de verdade. Tudo que o OLYMPUS faz, eu faço; ele é orgânico, vivo, sempre atualizado — e sempre free. Repo: [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS).
+- **AIME** (repo privado) — app de descoberta de anime: swipe deck, perfil de gosto vivo, orçamento de energia e auth própria. Sem demo; links públicos entram em 15/dez.
+- **7badger** (repo privado) — estúdio de software e automações: sistemas sob medida, agentes de IA (Faro, Guarda, Toca), leads, clientes e suporte. Sem demo; links públicos entram em 15/dez.
 
 Linguagens em produção hoje: TypeScript, JavaScript, Docker, CSS. Rust e SQL em uso diário (servidor axum e camada de dados). Python em aprendizado.
 
