@@ -14,7 +14,7 @@
 
 > A 10-god multi-agent workspace: plan, dispatch and verify real projects.
 
-**Repo:** [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS) · **Demo:** [demos/olympus](https://texugo7badger.github.io/portfolio-demos/olympus/)
+**Repo:** [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS) · **Demo:** [texugo7badger.github.io/portfolio-demos/olympus](https://texugo7badger.github.io/portfolio-demos/olympus/)
 
 *Everything OLYMPUS does, I do too. It's organic, alive, always updated — and always free.*
 
@@ -22,7 +22,7 @@
 
 An anime discovery app: a swipe deck that shapes a live taste profile, an energy budget that decides when it's time to stop watching, and my own auth — no third-party identity provider. The repository stays private; the interaction is rebuilt as a working demo.
 
-**Demo:** [demos/aime](https://texugo7badger.github.io/portfolio-demos/aime/)
+**Demo:** [texugo7badger.github.io/portfolio-demos/aime](https://texugo7badger.github.io/portfolio-demos/aime/)
 
 <img src="assets/aime-deck.svg" width="480" alt="AIME swipe deck — taste meter filling to 87%">
 
@@ -30,7 +30,7 @@ An anime discovery app: a swipe deck that shapes a live taste profile, an energy
 
 The studio itself: a software & automation shop. Custom systems from the database schema to the browser pixel, AI agents for support and intake (**Faro**, **Guarda**, **Toca**), and pipelines for leads, clients and support. The public site ships with the VPS deploy; until then, the demo shows what the studio is about — never its internals.
 
-**Demo:** [demos/7badger](https://texugo7badger.github.io/portfolio-demos/7badger/)
+**Demo:** [texugo7badger.github.io/portfolio-demos/7badger](https://texugo7badger.github.io/portfolio-demos/7badger/)
 
 <img src="assets/badger-signal.svg" width="720" alt="7badger signal field — diagonal wave across the point grid">
 
@@ -75,9 +75,9 @@ Beyond what's pinned here, most of my work is private: automation pipelines, AI 
 
 **Engenheiro de software & construtor de automações — agentes, integrações, sistemas sob medida.**
 
-- **OLYMPUS** (público, AGPL-3.0, TypeScript · Electron + Next.js) — workspace multiagente com 10 deuses: planeja, despacha e verifica projetos de verdade. Tudo que o OLYMPUS faz, eu faço; ele é orgânico, vivo, sempre atualizado — e sempre free. Repo: [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS) · demo: [demos/olympus](https://texugo7badger.github.io/portfolio-demos/olympus/).
-- **AIME** (repo privado, demo aberta) — app de descoberta de anime: swipe deck, perfil de gosto vivo, orçamento de energia e auth própria. O código fica privado; a interação vive na demo: [demos/aime](https://texugo7badger.github.io/portfolio-demos/aime/).
-- **7badger** (repo privado, site público quando a VPS entrar em 15/dez) — estúdio de software e automações: sistemas sob medida, agentes de IA (Faro, Guarda, Toca), leads, clientes e suporte. Demo: [demos/7badger](https://texugo7badger.github.io/portfolio-demos/7badger/).
+- **OLYMPUS** (público, AGPL-3.0, TypeScript · Electron + Next.js) — workspace multiagente com 10 deuses: planeja, despacha e verifica projetos de verdade. Tudo que o OLYMPUS faz, eu faço; ele é orgânico, vivo, sempre atualizado — e sempre free. Repo: [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS) · demo: [texugo7badger.github.io/portfolio-demos/olympus](https://texugo7badger.github.io/portfolio-demos/olympus/).
+- **AIME** (repo privado, demo aberta) — app de descoberta de anime: swipe deck, perfil de gosto vivo, orçamento de energia e auth própria. O código fica privado; a interação vive na demo: [texugo7badger.github.io/portfolio-demos/aime](https://texugo7badger.github.io/portfolio-demos/aime/).
+- **7badger** (repo privado, site público quando a VPS entrar em 15/dez) — estúdio de software e automações: sistemas sob medida, agentes de IA (Faro, Guarda, Toca), leads, clientes e suporte. Demo: [texugo7badger.github.io/portfolio-demos/7badger](https://texugo7badger.github.io/portfolio-demos/7badger/).
 
 Linguagens em produção hoje: TypeScript, JavaScript, Docker, CSS. Rust e SQL em uso diário (servidor axum e camada de dados). Python em aprendizado.
 
