@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="160" viewBox="0 0 720 160" role="img" aria-labelledby="bs-t bs-d">
+  <title id="bs-t">7badger — sinal</title>
+  <desc id="bs-d">O mark do texugo 7badger ao lado de uma malha de pontos que pulsa em onda, referência ao fundo do site.</desc>
+
+  <defs>
+    <linearGradient id="bs-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101319"/>
+      <stop offset="1" stop-color="#0A0B0D"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .f{font-family:'Space Grotesk','Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+    .m{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace}
+    .w{fill:#5A6472}
+    /* Repouso = malha estática, como o campo de pontos do site. A onda é aditiva:
+       coluna define a fase (--d) e a linha soma um atraso, formando uma frente
+       diagonal em vez de piscar a coluna inteira. */
+    .c0{--d:0s}.c1{--d:-.09s}.c2{--d:-.18s}.c3{--d:-.27s}
+    .c4{--d:-.36s}.c5{--d:-.45s}.c6{--d:-.54s}.c7{--d:-.63s}
+    .c8{--d:-.72s}.c9{--d:-.81s}.c10{--d:-.9s}.c11{--d:-.99s}
+    .c12{--d:-1.08s}.c13{--d:-1.17s}
+    @media (prefers-reduced-motion:no-preference){
+      .w circle{animation:bs-w 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+      .w circle:nth-child(2){animation-delay:calc(var(--d,0s) - .06s)}
+      .w circle:nth-child(3){animation-delay:calc(var(--d,0s) - .12s)}
+      .w circle:nth-child(4){animation-delay:calc(var(--d,0s) - .18s)}
+    }
+    @keyframes bs-w{0%,100%{opacity:.22}50%{opacity:1}}
+  </style>
+
+  <rect x=".5" y=".5" width="719" height="159" rx="14" fill="url(#bs-bg)" stroke="#1B2028"/>
+
+  <!-- mark 7badger -->
+  <g transform="translate(34,28) scale(1.55)">
+    <path fill="#F2F3F5" d="M32 4l22 10v22L42 58H22L10 36V14z"/>
+    <path fill="#0A0B0D" d="M30 8h4l2.4 26-4.4 24-4.4-24z"/>
+    <path fill="#0A0B0D" d="M12 14l8-4v10z"/>
+    <path fill="#0A0B0D" d="M52 14l-8-4v10z"/>
+    <path fill="#0A0B0D" d="M32 44l7 7-7 7-7-7z"/>
+    <circle cx="21" cy="28" r="3.2" fill="#FFB020"/>
+    <circle cx="43" cy="28" r="3.2" fill="#FFB020"/>
+    <path fill="#FFB020" d="M40 4l10 5-10 4z"/>
+  </g>
+
+  <text x="146" y="88" class="f" font-size="32" font-weight="700" letter-spacing=".5" fill="#F2F3F5">7badger</text>
+  <text x="147" y="109" class="m" font-size="8.5" letter-spacing="1.4" fill="#9AA0A8">SOFTWARE · AUTOMAÇÕES</text>
+
+  <line x1="300" y1="30" x2="300" y2="130" stroke="#1B2028"/>
+
+  <!-- malha: 14 colunas × 4 linhas -->
+  <g class="w">
+    <g class="c0"><circle cx="322" cy="40" r="2.3" fill-opacity=".4"/><circle cx="322" cy="66" r="2.3" fill-opacity=".78"/><circle cx="322" cy="92" r="2.3" fill-opacity=".78"/><circle cx="322" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c1"><circle cx="349" cy="40" r="2.3" fill-opacity=".4"/><circle cx="349" cy="66" r="2.3" fill-opacity=".78"/><circle cx="349" cy="92" r="2.3" fill-opacity=".78"/><circle cx="349" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c2"><circle cx="376" cy="40" r="2.3" fill-opacity=".4"/><circle cx="376" cy="66" r="2.3" fill-opacity=".78"/><circle cx="376" cy="92" r="2.3" fill-opacity=".78"/><circle cx="376" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c3"><circle cx="403" cy="40" r="2.3" fill-opacity=".4"/><circle cx="403" cy="66" r="2.3" fill-opacity=".78"/><circle cx="403" cy="92" r="2.3" fill-opacity=".78"/><circle cx="403" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c4"><circle cx="430" cy="40" r="2.3" fill-opacity=".4"/><circle cx="430" cy="66" r="2.3" fill-opacity=".78"/><circle cx="430" cy="92" r="2.3" fill-opacity=".78"/><circle cx="430" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c5"><circle cx="457" cy="40" r="2.3" fill-opacity=".4"/><circle cx="457" cy="66" r="2.3" fill-opacity=".78"/><circle cx="457" cy="92" r="2.3" fill-opacity=".78"/><circle cx="457" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c6"><circle cx="484" cy="40" r="2.3" fill-opacity=".4"/><circle cx="484" cy="66" r="2.3" fill-opacity=".78"/><circle cx="484" cy="92" r="2.3" fill-opacity=".78"/><circle cx="484" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c7"><circle cx="511" cy="40" r="2.3" fill-opacity=".4"/><circle cx="511" cy="66" r="2.3" fill-opacity=".78"/><circle cx="511" cy="92" r="2.3" fill-opacity=".78"/><circle cx="511" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c8"><circle cx="538" cy="40" r="2.3" fill-opacity=".4"/><circle cx="538" cy="66" r="2.3" fill-opacity=".78"/><circle cx="538" cy="92" r="2.3" fill-opacity=".78"/><circle cx="538" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c9"><circle cx="565" cy="40" r="2.3" fill-opacity=".4"/><circle cx="565" cy="66" r="2.3" fill-opacity=".78"/><circle cx="565" cy="92" r="2.3" fill-opacity=".78"/><circle cx="565" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c10"><circle cx="592" cy="40" r="2.3" fill-opacity=".4"/><circle cx="592" cy="66" r="2.3" fill-opacity=".78"/><circle cx="592" cy="92" r="2.3" fill-opacity=".78"/><circle cx="592" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c11"><circle cx="619" cy="40" r="2.3" fill-opacity=".4"/><circle cx="619" cy="66" r="2.3" fill-opacity=".78"/><circle cx="619" cy="92" r="2.3" fill-opacity=".78"/><circle cx="619" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c12"><circle cx="646" cy="40" r="2.3" fill-opacity=".4"/><circle cx="646" cy="66" r="2.3" fill-opacity=".78"/><circle cx="646" cy="92" r="2.3" fill-opacity=".78"/><circle cx="646" cy="118" r="2.3" fill-opacity=".4"/></g>
+    <g class="c13"><circle cx="673" cy="40" r="2.3" fill-opacity=".4"/><circle cx="673" cy="66" r="2.3" fill-opacity=".78"/><circle cx="673" cy="92" r="2.3" fill-opacity=".78"/><circle cx="673" cy="118" r="2.3" fill-opacity=".4"/></g>
+  </g>
+</svg>

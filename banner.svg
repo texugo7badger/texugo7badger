@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-labelledby="b-title b-desc">
+  <title id="b-title">7badger — estúdio de software e automações</title>
+  <desc id="b-desc">Banner do perfil GitHub: mark do texugo em 7badger, nome da marca, acento âmbar e linha de posicionamento.</desc>
+
+  <!-- background -->
+  <rect x="0" y="0" width="1280" height="320" fill="#0A0B0D"/>
+
+  <!-- listra de texugo, fundo: três faixas sutis à esquerda -->
+  <g opacity="0.06">
+    <rect x="0" y="0" width="8" height="320" fill="#F2F3F5"/>
+    <rect x="20" y="0" width="5" height="320" fill="#F2F3F5"/>
+    <rect x="37" y="0" width="3" height="320" fill="#F2F3F5"/>
+  </g>
+
+  <!-- mark 7badger: cabeça angular do texugo, olhos âmbar -->
+  <g transform="translate(96,88) scale(2.4)">
+    <path fill="#F2F3F5" d="M32 4l22 10v22L42 58H22L10 36V14z"/>
+    <path fill="#0A0B0D" d="M30 8h4l2.4 26-4.4 24-4.4-24z"/>
+    <path fill="#0A0B0D" d="M12 14l8-4v10z"/>
+    <path fill="#0A0B0D" d="M52 14l-8-4v10z"/>
+    <path fill="#0A0B0D" d="M32 44l7 7-7 7-7-7z"/>
+    <circle cx="21" cy="28" r="3.2" fill="#FFB020"/>
+    <circle cx="43" cy="28" r="3.2" fill="#FFB020"/>
+    <path fill="#FFB020" d="M40 4l10 5-10 4z"/>
+  </g>
+
+  <!-- nome da marca -->
+  <text x="308" y="146" fill="#F2F3F5"
+        font-family="'Space Grotesk','Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+        font-size="86" font-weight="700" letter-spacing="1">7badger</text>
+
+  <!-- acento âmbar único -->
+  <rect x="308" y="172" width="128" height="5" fill="#FFB020"/>
+
+  <!-- posicionamento -->
+  <text x="308" y="226" fill="#A9AFB6"
+        font-family="'Space Grotesk','Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+        font-size="28" font-weight="500">estúdio de software e automações</text>
+
+  <text x="308" y="266" fill="#9AA0A6"
+        font-family="'JetBrains Mono','Cascadia Code','SF Mono',Menlo,Consolas,ui-monospace,monospace"
+        font-size="21">agentes de ia · integrações · sistemas sob medida</text>
+
+  <!-- eco do acento, canto superior direito -->
+  <path fill="#FFB020" opacity="0.85" d="M1188 54l44 22-44 18z"/>
+  <path fill="#F2F3F5" opacity="0.05" d="M0 282l60-30v52z"/>
+</svg>
