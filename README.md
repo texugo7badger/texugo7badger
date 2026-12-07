@@ -1,108 +1,89 @@
-<a href="https://github.com/texugo7badger"><img src="banner.svg" width="1280" alt="7badger — software engineer & automation builder"></a>
+<a href="https://github.com/texugo7badger"><img src="banner.svg" width="1280" alt="7badger — engenheiro de software e construtor de automações"></a>
 
-**Software engineer & automation builder — agents, integrations, custom systems.**
+**Engenheiro de software e construtor de automações — agentes, integrações, sistemas sob medida.**
 
-## What I build
+## O que eu construo
 
-- **Multi-agent workspaces** that plan, dispatch, execute and verify real projects end to end.
-- **Own products** with their own auth, data layer and interaction design.
-- **Custom systems and automations** for real operations — built to keep running after handoff.
+- **Workspaces multiagente** que planejam, despacham, executam e verificam projetos de verdade, do início ao fim.
+- **Produtos próprios**, com auth própria, camada de dados própria e design de interação próprio.
+- **Sistemas sob medida e automações** para operações reais — feitos para continuar rodando depois da entrega.
 
-## Projects
+## Projetos
 
-Every project below is represented by an animated SVG — the work itself, not a mockup. Repo links are rendered only where the repo is public; private projects get their public links on **Dec 15** — until then, no fake links.
+**5 projetos — 2 com código público.** Cada projeto abaixo tem um SVG animado próprio — o trabalho em si, não um mockup. Link de repositório só onde o repo é público; os projetos privados ganham link público em **15/dez** — até lá, nenhum link falso.
 
-### OLYMPUS — public · AGPL-3.0 · TypeScript · Electron + Next.js
+### OLYMPUS — público · AGPL-3.0 · TypeScript · Electron + Next.js
 
-> A 10-god multi-agent workspace: plan, dispatch and verify real projects.
+> Workspace multiagente com 10 deuses: planeja, despacha e verifica projetos de verdade.
 
 **Repo:** [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS)
 
-*Everything OLYMPUS does, I do too. It's organic, alive, always updated — and always free.*
+*Tudo que o OLYMPUS faz, eu faço também. Ele é orgânico, vivo, sempre atualizado — e sempre gratuito.*
 
-### aime+ — private repo
+### aime+ — repo privado
 
-An anime discovery app: a swipe deck that shapes a live taste profile, an energy budget that decides when it's time to stop watching, and my own auth — no third-party identity provider.
+App de descoberta de anime: um deck de swipe que molda um perfil de gosto vivo, um orçamento de energia que decide quando é hora de parar de assistir e auth própria — sem provedor de identidade de terceiros.
 
-Public link coming Dec 15.
+Link público em 15/dez.
 
-<img src="assets/aime-deck.svg" width="480" alt="aime+ swipe deck — taste meter filling to 87%">
+<img src="assets/aime-deck.svg" width="480" alt="aime+ — deck de swipe com o medidor de gosto chegando a 87%">
 
-### 7badger — private repo
+### 7badger — repo privado
 
-The studio itself: a software & automation shop — custom systems from the database schema to the browser pixel, AI agents for support and intake (**Faro**, **Guarda**, **Toca**), and pipelines for leads, clients and support.
+O estúdio em si: uma casa de software e automações — sistemas sob medida do schema do banco até o pixel do navegador, agentes de IA para atendimento e suporte (**Faro**, **Guarda**, **Toca**) e pipelines de leads, clientes e suporte.
 
-Public link coming Dec 15.
+Link público em 15/dez.
 
-<img src="assets/badger-signal.svg" width="720" alt="7badger signal field — diagonal wave across the point grid">
+<img src="assets/badger-signal.svg" width="720" alt="7badger — campo de sinal com onda diagonal atravessando a grade de pontos">
 
-### SubAlchemy — public · Bun + TypeScript · Stremio subtitle addon
+### SubAlchemy — público · Bun + TypeScript · addon de legendas para Stremio
 
-A universal Stremio subtitle addon + PC-as-server: 5 sources, on-the-fly VTT/ASS/ZIP→SRT conversion, TV-safe output.
+Addon universal de legendas para Stremio + PC como servidor: 5 fontes, conversão de VTT, ASS, SSA e arquivos ZIP, XZ ou GZ em SRT limpo na hora, com cabeçalhos seguros para TV.
 
 **Repo:** [github.com/texugo7badger/subalchemy](https://github.com/texugo7badger/subalchemy)
 
-<img src="assets/subalchemy-cc.svg" width="480" alt="SubAlchemy — CC badge pulsing as subtitle bars type in on a TV-safe frame">
+<img src="assets/subalchemy-cc.svg" width="480" alt="SubAlchemy — selo CC pulsando enquanto barras de legenda digitam em um frame seguro para TV">
 
-### Mirante — private repo
+### mirante — repo privado
 
-An AI suite for Brazilian public-school teachers: BNCC/PAEBES questions with commented answer keys and pedagogical distractors, lesson plans exportable to PDF, and a learning radar per skill/descriptor. Built on Next.js 16 + TypeScript, local-first — and one rule above all: *the AI supports the teacher and never replaces them*.
+Suíte de IA para professores da rede pública brasileira: questões alinhadas exclusivamente à BNCC, com gabaritos comentados e distratores pedagógicos, planos de aula exportáveis em PDF e um radar de aprendizagem por habilidade. Next.js 16 + TypeScript, local-first — e uma regra acima de todas: *a IA apoia o professor e nunca o substitui*.
 
-Public link coming Dec 15.
+Link público em 15/dez.
 
-## How OLYMPUS works
+## Como o OLYMPUS funciona
 
-<img src="assets/olympus-flow.svg" width="720" alt="OLYMPUS pipeline — five stages pulsing as an amber trace crosses the rail">
+<img src="assets/olympus-flow.svg" width="720" alt="Pipeline do OLYMPUS — cinco estágios pulsando enquanto um traço âmbar cruza o trilho">
 
-1. **Plan** — a god composes the project into a frozen execution plan with quality gates.
-2. **Dispatch** — specialist gods receive signed tasks and run in parallel waves.
-3. **Execute in hops** — each god delivers a self-contained artifact; the spine verifies it deterministically.
-4. **Persist memory** — outcomes feed the vault, so the next run starts smarter.
+1. **Planejar** — um deus compõe o projeto em um plano de execução congelado, com portões de qualidade.
+2. **Despachar** — deuses especialistas recebem tarefas assinadas e rodam em ondas paralelas.
+3. **Executar em hops** — cada deus entrega um artefato autocontido; a espinha o verifica de forma determinística.
+4. **Persistir memória** — os resultados alimentam o vault, para a próxima rodada começar mais esperta.
 
-## Languages & levels
+## Linguagens & níveis
 
-Honest, qualitative, and tied to what actually exists here — no invented percentages.
+Honesta, qualitativa e amarrada ao que de fato existe aqui — sem porcentagem inventada.
 
-| Language | Level | Where it shows |
+| Linguagem | Nível | Onde aparece |
 | --- | --- | --- |
-| TypeScript | **production** | OLYMPUS (Electron + Next.js), SubAlchemy (Bun), aime+ app, Mirante (Next.js 16), 7badger site interaction layer (esbuild) |
-| JavaScript | **production** | 7badger site runtime — canvas scripts, build tooling and browser interactions in this lane |
-| Docker | **production** | multi-stage images + Traefik deploy for 7badger.com (Dockerfile, compose, healthcheck) |
-| CSS | **production** | token-first design system across the site (graphite layers, single amber accent) |
-| Rust | **working** | axum web server for 7badger.com — fmt/clippy/test gated in CI, deploy pending |
-| SQL | **working** | aime+ data layer (Prisma + SQLite); Postgres schema design for studio systems |
-| Python | **learning** | automation scripts and experiments; not yet in shipped work |
+| TypeScript | **produção** | OLYMPUS (Electron + Next.js), SubAlchemy (Bun), app do aime+, mirante (Next.js 16), camada de interação do site 7badger (esbuild) |
+| JavaScript | **produção** | runtime do site 7badger — scripts de canvas, tooling de build e interações de navegador desta lane |
+| Docker | **produção** | imagens multi-stage + deploy com Traefik para o 7badger.com (Dockerfile, compose, healthcheck) |
+| CSS | **produção** | design system token-first no site (camadas graphite, um único acento âmbar) |
+| Rust | **domínio** | servidor web axum do 7badger.com — fmt/clippy/test travados no CI, deploy pendente |
+| SQL | **domínio** | camada de dados do aime+ (Prisma + SQLite); schema Postgres para sistemas do estúdio |
+| Python | **estudo** | scripts de automação e experimentos; ainda não em trabalho entregue |
 
-## Private work
+## Trabalho privado
 
-Beyond what's pinned here, most of my work is private: automation pipelines, AI agents and internal tools built for real operations. I can walk through them and what they do under conversation — no client names, nothing promised sight unseen.
+Além do que está fixado aqui, a maior parte do meu trabalho é privada: pipelines de automação, agentes de IA e ferramentas internas construídos para operações reais. Posso apresentar cada um e o que ele faz em conversa — sem nomes de cliente e nada prometido sem ver.
 
-## Contact
+## Contato
 
 - **GitHub:** [github.com/texugo7badger](https://github.com/texugo7badger)
-- **ko-fi:** <!-- TODO(owner): paste the ko-fi URL here before publishing -->
-- **7badger.com** — coming Dec 15
-- **WhatsApp** — coming Dec 15
+- **ko-fi:** <!-- TODO(dono): colar a URL do ko-fi aqui antes de publicar -->
+- **7badger.com** — em 15/dez
+- **WhatsApp** — em 15/dez
 
 ---
 
-<details>
-<summary><strong>Português</strong></summary>
-
-**Engenheiro de software & construtor de automações — agentes, integrações, sistemas sob medida.**
-
-- **OLYMPUS** (público, AGPL-3.0, TypeScript · Electron + Next.js) — workspace multiagente com 10 deuses: planeja, despacha e verifica projetos de verdade. Tudo que o OLYMPUS faz, eu faço; ele é orgânico, vivo, sempre atualizado — e sempre free. Repo: [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS).
-- **aime+** (repo privado) — app de descoberta de anime: swipe deck, perfil de gosto vivo, orçamento de energia e auth própria. Link público entra em 15/dez.
-- **7badger** (repo privado) — estúdio de software e automações: sistemas sob medida, agentes de IA (Faro, Guarda, Toca), leads, clientes e suporte. Link público entra em 15/dez.
-- **SubAlchemy** (público, Bun + TypeScript) — addon universal de legendas para Stremio + PC-as-server: 5 fontes, conversão on-the-fly (VTT/ASS/ZIP→SRT) e saída TV-safe. Repo: [github.com/texugo7badger/subalchemy](https://github.com/texugo7badger/subalchemy).
-- **Mirante** (repo privado) — suíte de IA para professores da rede pública: questões BNCC/PAEBES com gabaritos comentados e distratores pedagógicos, planos de aula exportáveis em PDF e radar de aprendizagem por habilidade/descritor. Next.js 16 + TypeScript, local-first — a IA apoia o professor e nunca o substitui. Link público entra em 15/dez.
-
-Linguagens em produção hoje: TypeScript, JavaScript, Docker, CSS. Rust e SQL em uso diário (servidor axum e camada de dados). Python em aprendizado.
-
-Contato: GitHub e ko-fi agora; 7badger.com e WhatsApp entram em 15/dez.
-
-</details>
-
----
-
-*Built by hand, like everything under the 7badger flag.*
+*Feito à mão, como tudo que leva a bandeira 7badger.*
