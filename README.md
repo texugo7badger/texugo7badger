@@ -48,7 +48,7 @@ A universal subtitle addon for Stremio plus PC as a server: five sources, on-the
 
 ### mirante — private repo
 
-An AI suite for teachers in the Brazilian public-school system: questions aligned exclusively with the BNCC, annotated answer keys and pedagogical distractors, lesson plans exportable to PDF, and a learning radar by skill. Next.js 16 + TypeScript, local-first — and one rule above all: *AI supports the teacher and never replaces them.*
+An AI suite for teachers in the Brazilian public-school system: questions aligned exclusively with the BNCC, annotated answer keys and pedagogical distractors, lesson plans exportable to PDF, and a learning radar by skill. TypeScript, local-first — and one rule above all: *AI supports the teacher and never replaces them.*
 
 <img src="assets/mirante-radar.svg" width="480" alt="mirante — learning radar with five BNCC skills lit in amber">
 
@@ -67,12 +67,12 @@ Honest, qualitative, and tied to what actually exists here — no invented perce
 
 | Language | Level | Where it shows |
 | --- | --- | --- |
-| TypeScript | **production** | OLYMPUS (Electron + Next.js), SubAlchemy (Bun), aime+ app, mirante (Next.js 16), 7badger site interaction layer (esbuild) |
+| TypeScript | **production** | OLYMPUS (Electron + Next.js), SubAlchemy (Bun), aime+ app, mirante, 7badger site interaction layer (esbuild) |
 | JavaScript | **production** | 7badger site runtime — canvas scripts, build tooling, and browser interactions in this lane |
 | Docker | **production** | multi-stage images + Traefik deploy for 7badger.com (Dockerfile, compose, healthcheck) |
 | CSS | **production** | token-first design system on the site (graphite layers, a single amber accent) |
 | Rust | **domain** | 7badger.com axum web server — fmt/clippy/test locked in CI, deploy pending |
-| SQL | **domain** | aime+ data layer (Prisma + SQLite); Postgres schema for studio systems |
+| SQL | **domain** | aime+ data layer (SQLite); Postgres schema for studio systems |
 | Python | **study** | automation scripts and experiments; not yet in delivered work |
 
 ## Private work
