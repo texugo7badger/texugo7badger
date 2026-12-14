@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" role="img" aria-label="SubAlchemy — CC badge pulsing as subtitle bars type in on a TV-safe frame">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" role="img" aria-labelledby="sc-t sc-d">
+  <title id="sc-t">SubAlchemy — CC badge and TV-safe subtitle frame</title>
+  <desc id="sc-d">A CC badge pulses while subtitle bars type inside a TV-safe frame, with the stack label SubAlchemy, Bun, TypeScript, and TV-safe.</desc>
   <!-- TV-safe frame: dark screen, amber studio accent -->
   <rect width="480" height="270" fill="#101014"/>
   <rect x="14" y="14" width="452" height="242" fill="none" stroke="#2a2a33" stroke-width="2"/>

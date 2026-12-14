@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="160" viewBox="0 0 720 160" role="img" aria-labelledby="bs-t bs-d">
-  <title id="bs-t">7badger — signal</title>
-  <desc id="bs-d">The 7badger badger mark beside a dot grid pulsing in a wave, a reference to the site background.</desc>
+  <title id="bs-t">7badger — sinal</title>
+  <desc id="bs-d">O mark do texugo 7badger ao lado de uma malha de pontos que pulsa em onda, referência ao fundo do site.</desc>
 
   <defs>
     <linearGradient id="bs-bg" x1="0" y1="0" x2="0" y2="1">
@@ -44,7 +44,7 @@
   </g>
 
   <text x="146" y="88" class="f" font-size="32" font-weight="700" letter-spacing=".5" fill="#F2F3F5">7badger</text>
-  <text x="147" y="109" class="m" font-size="8.5" letter-spacing="1.4" fill="#9AA0A8">SOFTWARE · AUTOMATION</text>
+  <text x="147" y="109" class="m" font-size="8.5" letter-spacing="1.4" fill="#9AA0A8">SOFTWARE · AUTOMAÇÕES</text>
 
   <line x1="300" y1="30" x2="300" y2="130" stroke="#1B2028"/>
 

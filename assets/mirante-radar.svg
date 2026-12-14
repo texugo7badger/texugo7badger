@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" role="img" aria-labelledby="mr-t mr-d">
-  <title id="mr-t">mirante — radar de aprendizagem por habilidade</title>
-  <desc id="mr-d">Um radar de quatro anéis varre a BNCC; cinco habilidades acendem em âmbar, uma de cada vez, e o pulso volta ao centro. Com movimento reduzido, o radar aparece completo e estático.</desc>
+  <title id="mr-t">mirante — learning radar by skill</title>
+  <desc id="mr-d">A four-ring radar sweeps the BNCC; five skills light up in amber, one at a time, and the pulse returns to the center. With reduced motion, the radar appears complete and static.</desc>
   <rect width="480" height="270" fill="#101014"/>
   <g transform="translate(150 135)">
     <g fill="none" stroke="#232A33" stroke-width="1">
@@ -20,12 +20,12 @@
     <circle r="6" fill="#F2F3F5"/>
   </g>
   <g font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#9AA0A8">
-    <text x="290" y="82">BNCC / HABILIDADES</text>
+    <text x="290" y="82">BNCC / SKILLS</text>
     <text x="290" y="112" fill="#FFB020">EF07LP04 · 82%</text>
     <text x="290" y="134">EF08MA06 · 64%</text>
     <text x="290" y="156">EF09CI03 · 71%</text>
     <text x="290" y="178">EF06GE02 · 55%</text>
-    <text x="290" y="212" fill="#6F7681">radar por turma</text>
+    <text x="290" y="212" fill="#6F7681">radar by class</text>
   </g>
   <style>@media (prefers-reduced-motion: reduce){animate,animateTransform{display:none}}</style>
 </svg>
