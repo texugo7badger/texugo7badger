@@ -1,89 +1,91 @@
-<a href="https://github.com/texugo7badger"><img src="banner.svg" width="1280" alt="7badger — engenheiro de software e construtor de automações"></a>
+<a href="https://texugo.7badger.com/en/"><img src="banner.svg" width="1280" alt="7badger — software engineer and automation builder"></a>
 
-**Engenheiro de software e construtor de automações — agentes, integrações, sistemas sob medida.**
+**Software engineer and automation builder — agents, integrations, custom systems.**
 
-## O que eu construo
+**Portfolio:** [English](https://texugo.7badger.com/en/) · [Português](https://texugo.7badger.com/)
 
-- **Workspaces multiagente** que planejam, despacham, executam e verificam projetos de verdade, do início ao fim.
-- **Produtos próprios**, com auth própria, camada de dados própria e design de interação próprio.
-- **Sistemas sob medida e automações** para operações reais — feitos para continuar rodando depois da entrega.
+## What I build
 
-## Projetos
+- **Multi-agent workspaces** that plan, dispatch, execute, and verify real projects end to end.
+- **Products of my own**, with their own auth, their own data layer, and their own interaction design.
+- **Custom systems and automations** for real operations — built to keep running after delivery.
 
-**5 projetos — 2 com código público.** Cada projeto abaixo tem um SVG animado próprio — o trabalho em si, não um mockup. Link de repositório só onde o repo é público; os projetos privados ganham link público em **15/dez** — até lá, nenhum link falso.
+## Projects
 
-### OLYMPUS — público · AGPL-3.0 · TypeScript · Electron + Next.js
+**5 projects — 2 with public code.** Every project below has its own animated SVG — the work itself, not a mockup. Repository links only where the repo is public.
 
-> Workspace multiagente com 10 deuses: planeja, despacha e verifica projetos de verdade.
+### OLYMPUS — public · AGPL-3.0 · TypeScript · Electron + Next.js
 
-**Repo:** [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS)
+> A ten-god multi-agent workspace: it plans, dispatches, and verifies real projects.
 
-*Tudo que o OLYMPUS faz, eu faço também. Ele é orgânico, vivo, sempre atualizado — e sempre gratuito.*
+**Repo:** [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS) · **Site:** [olympus.7badger.com](https://olympus.7badger.com)
 
-### aime+ — repo privado
+*Everything OLYMPUS does, I do too. It is organic, alive, always up to date — and always free.*
 
-App de descoberta de anime: um deck de swipe que molda um perfil de gosto vivo, um orçamento de energia que decide quando é hora de parar de assistir e auth própria — sem provedor de identidade de terceiros.
+<img src="assets/olympus-flow.svg" width="720" alt="OLYMPUS pipeline — five stages pulsing while an amber trace crosses the rail">
 
-Link público em 15/dez.
+### aime+ — private repo
 
-<img src="assets/aime-deck.svg" width="480" alt="aime+ — deck de swipe com o medidor de gosto chegando a 87%">
+Anime discovery app: a swipe deck that shapes a living taste profile, an energy budget that decides when it is time to stop watching, and its own auth — no third-party identity provider.
 
-### 7badger — repo privado
+<img src="assets/aime-deck.svg" width="480" alt="aime+ — swipe deck with the taste meter climbing to 87%">
 
-O estúdio em si: uma casa de software e automações — sistemas sob medida do schema do banco até o pixel do navegador, agentes de IA para atendimento e suporte (**Faro**, **Guarda**, **Toca**) e pipelines de leads, clientes e suporte.
+### 7badger — private repo
 
-Link público em 15/dez.
+The studio itself: a software and automation house — custom systems from the database schema to the browser pixel, AI agents for customer service and support (**Faro**, **Guarda**, **Toca**), and pipelines for leads, customers, and operations.
 
-<img src="assets/badger-signal.svg" width="720" alt="7badger — campo de sinal com onda diagonal atravessando a grade de pontos">
+**Site:** [7badger.com](https://7badger.com)
 
-### SubAlchemy — público · Bun + TypeScript · addon de legendas para Stremio
+<img src="assets/badger-signal.svg" width="720" alt="7badger — signal field with a diagonal wave crossing the dot grid">
 
-Addon universal de legendas para Stremio + PC como servidor: 5 fontes, conversão de VTT, ASS, SSA e arquivos ZIP, XZ ou GZ em SRT limpo na hora, com cabeçalhos seguros para TV.
+### SubAlchemy — public · Bun + TypeScript · Stremio subtitle addon
 
-**Repo:** [github.com/texugo7badger/subalchemy](https://github.com/texugo7badger/subalchemy)
+A universal subtitle addon for Stremio plus PC as a server: five sources, on-the-fly conversion of VTT, ASS, SSA, and ZIP, XZ, or GZ files into clean SRT, with TV-safe headers.
 
-<img src="assets/subalchemy-cc.svg" width="480" alt="SubAlchemy — selo CC pulsando enquanto barras de legenda digitam em um frame seguro para TV">
+**Repo:** [github.com/texugo7badger/subalchemy](https://github.com/texugo7badger/subalchemy) · **Site:** [subalchemy.7badger.com](https://subalchemy.7badger.com)
 
-### mirante — repo privado
+<img src="assets/subalchemy-cc.svg" width="480" alt="SubAlchemy — CC badge pulsing while subtitle bars type in a TV-safe frame">
 
-Suíte de IA para professores da rede pública brasileira: questões alinhadas exclusivamente à BNCC, com gabaritos comentados e distratores pedagógicos, planos de aula exportáveis em PDF e um radar de aprendizagem por habilidade. Next.js 16 + TypeScript, local-first — e uma regra acima de todas: *a IA apoia o professor e nunca o substitui*.
+### mirante — private repo
 
-Link público em 15/dez.
+An AI suite for teachers in the Brazilian public-school system: questions aligned exclusively with the BNCC, annotated answer keys and pedagogical distractors, lesson plans exportable to PDF, and a learning radar by skill. Next.js 16 + TypeScript, local-first — and one rule above all: *AI supports the teacher and never replaces them.*
 
-## Como o OLYMPUS funciona
+<img src="assets/mirante-radar.svg" width="480" alt="mirante — learning radar with five BNCC skills lit in amber">
 
-<img src="assets/olympus-flow.svg" width="720" alt="Pipeline do OLYMPUS — cinco estágios pulsando enquanto um traço âmbar cruza o trilho">
+## How OLYMPUS works
 
-1. **Planejar** — um deus compõe o projeto em um plano de execução congelado, com portões de qualidade.
-2. **Despachar** — deuses especialistas recebem tarefas assinadas e rodam em ondas paralelas.
-3. **Executar em hops** — cada deus entrega um artefato autocontido; a espinha o verifica de forma determinística.
-4. **Persistir memória** — os resultados alimentam o vault, para a próxima rodada começar mais esperta.
+<img src="assets/olympus-flow.svg" width="720" alt="OLYMPUS pipeline — five stages pulsing while an amber trace crosses the rail">
 
-## Linguagens & níveis
+1. **Plan** — a god composes the project into a frozen execution plan, with quality gates and acceptance criteria.
+2. **Dispatch** — specialist gods receive signed tasks and run in parallel waves.
+3. **Execute in hops** — each god delivers a self-contained artifact; the spine verifies it deterministically.
+4. **Persist memory** — results feed the vault, so the next run starts smarter.
 
-Honesta, qualitativa e amarrada ao que de fato existe aqui — sem porcentagem inventada.
+## Languages & levels
 
-| Linguagem | Nível | Onde aparece |
+Honest, qualitative, and tied to what actually exists here — no invented percentages.
+
+| Language | Level | Where it shows |
 | --- | --- | --- |
-| TypeScript | **produção** | OLYMPUS (Electron + Next.js), SubAlchemy (Bun), app do aime+, mirante (Next.js 16), camada de interação do site 7badger (esbuild) |
-| JavaScript | **produção** | runtime do site 7badger — scripts de canvas, tooling de build e interações de navegador desta lane |
-| Docker | **produção** | imagens multi-stage + deploy com Traefik para o 7badger.com (Dockerfile, compose, healthcheck) |
-| CSS | **produção** | design system token-first no site (camadas graphite, um único acento âmbar) |
-| Rust | **domínio** | servidor web axum do 7badger.com — fmt/clippy/test travados no CI, deploy pendente |
-| SQL | **domínio** | camada de dados do aime+ (Prisma + SQLite); schema Postgres para sistemas do estúdio |
-| Python | **estudo** | scripts de automação e experimentos; ainda não em trabalho entregue |
+| TypeScript | **production** | OLYMPUS (Electron + Next.js), SubAlchemy (Bun), aime+ app, mirante (Next.js 16), 7badger site interaction layer (esbuild) |
+| JavaScript | **production** | 7badger site runtime — canvas scripts, build tooling, and browser interactions in this lane |
+| Docker | **production** | multi-stage images + Traefik deploy for 7badger.com (Dockerfile, compose, healthcheck) |
+| CSS | **production** | token-first design system on the site (graphite layers, a single amber accent) |
+| Rust | **domain** | 7badger.com axum web server — fmt/clippy/test locked in CI, deploy pending |
+| SQL | **domain** | aime+ data layer (Prisma + SQLite); Postgres schema for studio systems |
+| Python | **study** | automation scripts and experiments; not yet in delivered work |
 
-## Trabalho privado
+## Private work
 
-Além do que está fixado aqui, a maior parte do meu trabalho é privada: pipelines de automação, agentes de IA e ferramentas internas construídos para operações reais. Posso apresentar cada um e o que ele faz em conversa — sem nomes de cliente e nada prometido sem ver.
+Beyond what is fixed here, most of my work is private: automation pipelines, AI agents, and internal tools built for real operations. I can walk through each one and what it does in conversation — no client names, and nothing promised without proof.
 
-## Contato
+## Contact
 
 - **GitHub:** [github.com/texugo7badger](https://github.com/texugo7badger)
-- **ko-fi:** <!-- TODO(dono): colar a URL do ko-fi aqui antes de publicar -->
-- **7badger.com** — em 15/dez
-- **WhatsApp** — em 15/dez
+- **Portfolio:** [English](https://texugo.7badger.com/en/) · [Português](https://texugo.7badger.com/)
+- **Studio:** [7badger.com](https://7badger.com)
+- **SubAlchemy:** [subalchemy.7badger.com](https://subalchemy.7badger.com)
 
 ---
 
-*Feito à mão, como tudo que leva a bandeira 7badger.*
+*Made by hand, like everything that carries the 7badger flag.*

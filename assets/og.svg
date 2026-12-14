@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="og-t og-d">
+  <title id="og-t">texugo — engenheiro de software e automações</title>
+  <desc id="og-d">Card social do perfil: mark do texugo, nome texugo, assinatura 7badger e a linha engenheiro de software e construtor de automações.</desc>
+  <rect width="1200" height="630" fill="#0A0B0D"/>
+  <rect x="42" y="42" width="1116" height="546" rx="18" fill="#0E1014" stroke="#232A33"/>
+  <rect x="42" y="42" width="1116" height="2" fill="#FFB020" opacity="0.7"/>
+
+  <g transform="translate(96 187)">
+    <rect width="256" height="256" rx="52" fill="#121418" stroke="#232A33"/>
+    <g transform="translate(56 56) scale(2.25)">
+      <path fill="#F2F3F5" d="M32 4l22 10v22L42 58H22L10 36V14z"/>
+      <path fill="#0A0B0D" d="M30 8h4l2.4 26-4.4 24-4.4-24z"/>
+      <path fill="#0A0B0D" d="M12 14l8-4v10z"/>
+      <path fill="#0A0B0D" d="M52 14l-8-4v10z"/>
+      <path fill="#0A0B0D" d="M32 44l7 7-7 7-7-7z"/>
+      <circle cx="21" cy="28" r="3.2" fill="#FFB020"/>
+      <circle cx="43" cy="28" r="3.2" fill="#FFB020"/>
+      <path fill="#FFB020" d="M40 4l10 5-10 4z"/>
+    </g>
+  </g>
+
+  <text x="416" y="220" fill="#F2F3F5" font-family="Space Grotesk, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="96" font-weight="500" letter-spacing="-2">texugo</text>
+  <text x="420" y="268" fill="#FFB020" font-family="JetBrains Mono, Consolas, monospace" font-size="22" letter-spacing="2">7BADGER / ENGENHARIA</text>
+  <rect x="420" y="316" width="112" height="4" fill="#FFB020"/>
+  <text x="416" y="382" fill="#9AA0A8" font-family="Space Grotesk, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="40">engenheiro de software</text>
+  <text x="416" y="434" fill="#9AA0A8" font-family="Space Grotesk, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="40">e construtor de automações</text>
+  <text x="420" y="500" fill="#6F7681" font-family="JetBrains Mono, Consolas, monospace" font-size="20">agentes · integrações · sistemas sob medida</text>
+  <text x="1104" y="548" fill="#FFB020" font-family="JetBrains Mono, Consolas, monospace" font-size="18" text-anchor="end">texugo.7badger.com</text>
+</svg>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://texugo.7badger.com/sitemap.xml
