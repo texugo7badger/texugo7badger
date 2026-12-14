@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-labelledby="b-title b-desc">
-  <title id="b-title">7badger — estúdio de software e automações</title>
-  <desc id="b-desc">Banner do perfil GitHub: mark do texugo em 7badger, nome da marca, acento âmbar e linha de posicionamento.</desc>
+  <title id="b-title">7badger — software studio and automation</title>
+  <desc id="b-desc">GitHub profile banner: texugo mark in 7badger, brand name, amber accent, and the positioning line.</desc>
 
   <!-- background -->
   <rect x="0" y="0" width="1280" height="320" fill="#0A0B0D"/>
@@ -35,11 +35,11 @@
   <!-- posicionamento -->
   <text x="308" y="226" fill="#A9AFB6"
         font-family="'Space Grotesk','Segoe UI',Roboto,Helvetica,Arial,sans-serif"
-        font-size="28" font-weight="500">estúdio de software e automações</text>
+        font-size="28" font-weight="500">software studio &amp; automation</text>
 
   <text x="308" y="266" fill="#9AA0A6"
         font-family="'JetBrains Mono','Cascadia Code','SF Mono',Menlo,Consolas,ui-monospace,monospace"
-        font-size="21">agentes de ia · integrações · sistemas sob medida</text>
+        font-size="21">ai agents · integrations · custom systems</text>
 
   <!-- eco do acento, canto superior direito -->
   <path fill="#FFB020" opacity="0.85" d="M1188 54l44 22-44 18z"/>
