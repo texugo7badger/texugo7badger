@@ -127,6 +127,13 @@ body {
 /* containing block for inlined landing heroes */
 .imm-map { position: relative; transform: translateZ(0); contain: layout paint; isolation: isolate; overflow: hidden; }
 
+/* class selection */
+.imm-classes{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;justify-content:center}
+.imm-classes button{background:transparent;color:var(--imm-fg);border:1px solid var(--imm-line);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-family:ui-monospace,monospace}
+.imm-classes button[aria-pressed="true"]{background:var(--imm-accent);color:#05060A;border-color:var(--imm-accent)}
+.imm-hud-chip{font-family:ui-monospace,monospace;font-size:12px;opacity:.8}
+.imm-help{font-size:11px;opacity:.5;cursor:help}
+
 </style>
 </head>
 <body>
@@ -153,11 +160,22 @@ body {
   <div class="arena-floor"></div>
   <div class="arena-boxes" id="arena-boxes"></div>
 </section>
+<div class="imm-classes" id="imm-classes" role="group" aria-label="choose class">
+  <button data-cls="0" aria-pressed="true">Aprendiz</button>
+  <button data-cls="1" aria-pressed="false">Ladino</button>
+  <button data-cls="2" aria-pressed="false">Mago</button>
+  <button data-cls="3" aria-pressed="false">Rei</button>
+  <button data-cls="4" aria-pressed="false">Bardo</button>
+  <button data-cls="5" aria-pressed="false">Assassino</button>
+  <button data-cls="6" aria-pressed="false">Aldeão</button>
+</div>
 <div class="imm-hud" id="imm-hud">
   <span class="chip" id="imm-class">class: Aprendiz</span>
   <span class="chip" id="imm-hp">hp 100</span>
-  <button id="imm-jump">jump</button>
-  <button id="imm-strike">strike</button>
+  <span class="chip" id="imm-time">00:00.0</span>
+  <button id="imm-jump" title="Space">jump</button>
+  <button id="imm-strike" title="click">strike</button>
+  <span class="chip" id="imm-help" title="Space=jump, arrows=nudge, Enter=strike">? how to play</span>
 </div>
 <div class="imm-gratitude" id="imm-gratitude" role="dialog" aria-modal="true" aria-labelledby="imm-gratitude-title">
   <div class="card">
@@ -2728,6 +2746,18 @@ docker run -d --name subalchemy -p 7777:7777 -v subalchemy:/data subalchemy</cod
   });
   document.getElementById("imm-jump")?.addEventListener("click", () => {
     if (window.texugo) window.texugo.jump();
+  });
+  document.querySelectorAll("#imm-classes button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cls = +btn.dataset.cls;
+      if (window.texugo) window.texugo.setVariant(cls);
+      run.classId = cls;
+      const names = ["Aprendiz", "Ladino", "Mago", "Rei", "Bardo", "Assassino", "Alde\xE3o"];
+      run.className = names[cls] || "Aprendiz";
+      document.querySelectorAll("#imm-classes button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      const chip = document.getElementById("imm-class");
+      if (chip) chip.textContent = `class: ${run.className}`;
+    });
   });
   document.getElementById("imm-strike")?.addEventListener("click", () => {
     if (!dragon.active) return;
