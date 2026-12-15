@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Texugo Immersion Mode — 7badger</title>
+  <link rel="canonical" href="https://texugo.7badger.com/immersion/">
 <meta name="description" content="All published 7badger landings in one infinite scroll. Play as the ASCII badger.">
 <style>
 /* texugo */
@@ -123,6 +124,9 @@ body {
   .imm-arena { animation: none; }
   .imm-arena .arena-box { animation: none; }
 }
+/* containing block for inlined landing heroes */
+.imm-map { position: relative; transform: translateZ(0); contain: layout paint; isolation: isolate; overflow: hidden; }
+
 </style>
 </head>
 <body>
