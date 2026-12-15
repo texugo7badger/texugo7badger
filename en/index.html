@@ -14,7 +14,6 @@
   <link rel="alternate" hreflang="en" href="https://texugo.7badger.com/en/">
   <link rel="alternate" hreflang="x-default" href="https://texugo.7badger.com/">
   <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
-  <link rel="icon" type="image/svg+xml" href="/assets/texugo-icon.svg">
   <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
@@ -84,6 +83,12 @@
     }
   }
   </script>
+  <style>
+    .texugo-note{margin:48px auto;padding:24px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}
+    .texugo-note h2{font-size:18px;margin:0 0 8px;font-family:var(--font-mono,monospace);color:var(--accent,#E8B45A)}
+    .texugo-note p{margin:0 0 12px;max-width:640px;line-height:1.6;color:var(--text,#F6F4EF);opacity:.85}
+    .texugo-ascii{margin:0;font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:11px;line-height:1.05;color:var(--accent,#E8B45A);opacity:.7;white-space:pre}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -279,11 +284,25 @@
     </section>
   </main>
 
+  <section class="texugo-note wrap" id="texugo-signature" aria-labelledby="texugo-note-title">
+    <h2 id="texugo-note-title">Texugo Signature</h2>
+    <p>7badger's procedural signature: an ASCII badger that hops, perches on text and components, flees the cursor/glow and sleeps after 5 s of inactivity. Same mechanics across all sites, theme contrast color (gold on dark, purple on light). Click the 🦡 in the bottom-right corner of any 7badger site to return here.</p>
+    <pre class="texugo-ascii" aria-hidden="true">    /\  /\
+   (  \/  )
+  .--------.
+  |  o  o  |
+  |__/  \__|
+   /|    |\
+  (_|    |_)</pre>
+  </section>
+
   <footer class="site-foot wrap">
     <p>Made by hand, like everything that carries the 7badger flag.</p>
     <p class="mono-note">texugo.7badger.com · 2026 · <a href="/.well-known/security.txt">security.txt</a></p>
   </footer>
 <canvas class="texugo-canvas" data-texugo-canvas aria-hidden="true"></canvas>
 <script src="/assets/texugo.js?v=20261216d" defer></script>
+<a href="https://texugo.7badger.com/" class="texugo-sig" aria-label="Texugo Signature" title="Texugo Signature">🦡</a>
+<style>.texugo-sig{position:fixed;right:14px;bottom:14px;z-index:60;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--line-strong,rgba(255,255,255,.16));background:var(--bg,#0A0B0D);color:var(--accent,#E8B45A);font-size:16px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.35);transition:transform .2s ease,border-color .2s ease}.texugo-sig:hover{transform:translateY(-2px);border-color:var(--accent,#E8B45A)}</style>
 </body>
 </html>
