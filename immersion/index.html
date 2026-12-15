@@ -1,0 +1,2443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Texugo Immersion Mode — 7badger</title>
+<meta name="description" content="All published 7badger landings in one infinite scroll. Play as the ASCII badger.">
+<style>
+/* texugo */
+/* ---------- canvas do texugo: física 2.5D + intro cinemática ---------- */
+.texugo-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 55; pointer-events: none; opacity: 0; direction: ltr; transition: opacity .6s var(--ease-out, cubic-bezier(.2,.7,.2,1)); }
+.texugo-canvas.is-ready { opacity: 1; }
+html.chat-open .texugo-canvas { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .texugo-canvas { transition: none; } }
+
+/* Texugo Immersion Mode — shell, header, HUD, map chrome, boss arena, gratitude */
+:root {
+  --imm-bg: #05060A;
+  --imm-fg: #E8E8E8;
+  --imm-line: rgba(255,255,255,.08);
+  --imm-accent: #E8B45A;
+  --imm-hud: rgba(5,6,10,.72);
+  --imm-z-hud: 60;
+  --imm-z-gratitude: 70;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--imm-bg);
+  color: var(--imm-fg);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+.imm-header {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px;
+  background: var(--imm-hud);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--imm-line);
+}
+.imm-header .sig { color: var(--imm-accent); font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; font-size: 11px; line-height: 1.05; white-space: pre; }
+.imm-header .wordmark { font-weight: 700; letter-spacing: .04em; }
+.imm-header .modes { margin-left: auto; display: flex; gap: 6px; }
+.imm-header .modes button { background: transparent; color: var(--imm-fg); border: 1px solid var(--imm-line); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+.imm-header .modes button[aria-pressed="true"] { background: var(--imm-accent); color: #05060A; border-color: var(--imm-accent); }
+.imm-header .depth { font-family: ui-monospace, monospace; font-size: 12px; opacity: .7; margin-left: 12px; }
+#imm-track { position: relative; z-index: 40; }
+.imm-map {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+  position: relative;
+  isolation: isolate;
+  border-block: 1px solid var(--imm-line);
+  padding: 24px 0;
+}
+.imm-map[data-live="0"] { visibility: hidden; }
+.imm-map .map-chrome {
+  position: sticky; top: 48px; z-index: 5;
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 16px; font-size: 12px; opacity: .7;
+  pointer-events: none;
+}
+.imm-map .map-chrome .id { font-weight: 700; color: var(--imm-accent); }
+.imm-map .map-chrome .live { margin-left: auto; }
+.imm-map .open-live { pointer-events: auto; color: var(--imm-accent); text-decoration: none; }
+.imm-spacer { position: relative; }
+.imm-hud {
+  position: fixed; bottom: 12px; left: 12px; z-index: var(--imm-z-hud);
+  display: flex; gap: 8px; align-items: center;
+  background: var(--imm-hud); backdrop-filter: blur(6px);
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--imm-line);
+  font-size: 12px; pointer-events: none;
+}
+.imm-hud .chip { pointer-events: auto; }
+.imm-hud button { pointer-events: auto; background: transparent; color: var(--imm-fg); border: 1px solid var(--imm-line); padding: 3px 8px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+/* boss arena */
+.imm-arena {
+  position: relative;
+  min-height: 160vh;
+  background: radial-gradient(ellipse at 50% 80%, #1a0a0a 0%, #05060A 70%);
+  border-block: 2px solid #5a1a1a;
+  overflow: hidden;
+}
+.imm-arena .arena-floor {
+  position: absolute; left: 0; right: 0; bottom: 18%;
+  height: 2px; background: linear-gradient(90deg, transparent, #5a1a1a, transparent);
+}
+.imm-arena .arena-boxes {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.imm-arena .arena-box {
+  position: absolute;
+  border: 1px solid rgba(90,26,26,.5);
+  background: rgba(90,26,26,.08);
+  border-radius: 4px;
+}
+.imm-arena .arena-title {
+  position: sticky; top: 60px; text-align: center;
+  font-family: ui-monospace, monospace; font-size: 14px; letter-spacing: .12em;
+  color: #ff6b5e; text-transform: uppercase; opacity: .8;
+  pointer-events: none;
+}
+.imm-gratitude {
+  display: none;
+  position: fixed; inset: 0; z-index: var(--imm-z-gratitude);
+  background: rgba(5,6,10,.85); backdrop-filter: blur(6px);
+  align-items: center; justify-content: center; padding: 24px;
+}
+.imm-gratitude.open { display: flex; }
+.imm-gratitude .card {
+  max-width: 560px; background: #0B0D10; border: 1px solid var(--imm-line);
+  border-radius: 12px; padding: 32px; text-align: center;
+}
+.imm-gratitude h2 { color: var(--imm-accent); margin: 0 0 12px; }
+.imm-gratitude p { opacity: .85; line-height: 1.6; }
+.imm-gratitude .links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+.imm-gratitude .links a { color: var(--imm-accent); text-decoration: none; font-size: 13px; }
+.imm-gratitude .run { font-family: ui-monospace, monospace; font-size: 12px; opacity: .6; margin-top: 12px; }
+.imm-gratitude button { margin-top: 20px; background: var(--imm-accent); color: #05060A; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .imm-arena { animation: none; }
+  .imm-arena .arena-box { animation: none; }
+}
+</style>
+</head>
+<body>
+<header class="imm-header">
+  <pre class="sig" aria-hidden="true">    /\  /\
+   (  \/  )
+  .--------.
+  |  o  o  |
+  |__/  \__|
+   /|    |\
+  (_|    |_)</pre>
+  <span class="wordmark">7badger · texugo</span>
+  <div class="modes" role="group" aria-label="ordering mode">
+    <button data-mode="timeline" aria-pressed="true">timeline</button>
+    <button data-mode="success" aria-pressed="false">success</button>
+    <button data-mode="recent" aria-pressed="false">recent</button>
+  </div>
+  <span class="depth" id="imm-depth">depth 0</span>
+  <button id="imm-lang" aria-label="language">EN/PT</button>
+</header>
+<div id="imm-track"></div>
+<section class="imm-arena" id="imm-arena" aria-label="dragon arena">
+  <div class="arena-title">the dragon awaits</div>
+  <div class="arena-floor"></div>
+  <div class="arena-boxes" id="arena-boxes"></div>
+</section>
+<div class="imm-hud" id="imm-hud">
+  <span class="chip" id="imm-class">class: Aprendiz</span>
+  <span class="chip" id="imm-hp">hp 100</span>
+  <button id="imm-jump">jump</button>
+  <button id="imm-strike">strike</button>
+</div>
+<div class="imm-gratitude" id="imm-gratitude" role="dialog" aria-modal="true" aria-labelledby="imm-gratitude-title">
+  <div class="card">
+    <h2 id="imm-gratitude-title" data-i18n-en="thank you" data-i18n-pt="obrigado">thank you</h2>
+    <p data-i18n-en="You went all the way down. Seven projects, one badger, one dragon — and you stayed. Thank you for reading, scrolling and playing. Everything here was built by one person who likes badgers a little too much. — 7badger" data-i18n-pt="Você desceu até o fim. Sete projetos, um texugo, um dragão — e você ficou. Obrigado por ler, rolar e jogar. Tudo aqui foi feito por uma pessoa que gosta um pouco demais de texugos. — 7badger">You went all the way down. Seven projects, one badger, one dragon — and you stayed. Thank you for reading, scrolling and playing. Everything here was built by one person who likes badgers a little too much. — 7badger</p>
+    <div class="links">
+      <a href="https://7badger.com/" target="_blank" rel="noopener">7badger ↗</a> <a href="https://texugo.7badger.com/" target="_blank" rel="noopener">texugo ↗</a> <a href="https://olympus.7badger.com/" target="_blank" rel="noopener">OLYMPUS ↗</a> <a href="https://subalchemy.7badger.com/" target="_blank" rel="noopener">SubAlchemy ↗</a>
+    </div>
+    <div class="run" id="imm-run-summary"></div>
+    <button id="imm-retry" data-i18n-en="descend again" data-i18n-pt="descer de novo">descend again</button>
+  </div>
+</div>
+<canvas class="texugo-canvas" data-texugo-canvas data-texugo-intro="off" aria-hidden="true"></canvas>
+<script type="application/json" id="imm-manifest">{
+  "version": 1,
+  "generatedAt": "2026-12-15T00:00:00Z",
+  "runLength": 7,
+  "landings": [
+    {
+      "id": "badger",
+      "url": "https://7badger.com/",
+      "title": "7badger",
+      "tagline": "the origin",
+      "lang": [
+        "pt",
+        "en",
+        "es"
+      ],
+      "createdAt": "2024-01-01",
+      "updatedAt": "2026-12-14",
+      "visits": null,
+      "visitsSource": "none",
+      "successScore": null,
+      "variant": 0,
+      "theme": {
+        "bg": "#0A0B0D",
+        "gold": "#D4A24C",
+        "accent": "#D4A24C",
+        "canvasGlow": "#D4A24C"
+      },
+      "perchSelector": "[data-texugo-perch]",
+      "snapshot": {
+        "file": "snapshots/badger.html",
+        "css": "snapshots/badger.css",
+        "sha256": null
+      },
+      "weight": 1,
+      "enabled": true
+    },
+    {
+      "id": "profile",
+      "url": "https://texugo.7badger.com/",
+      "title": "texugo",
+      "tagline": "the human page",
+      "lang": [
+        "pt",
+        "en"
+      ],
+      "createdAt": "2025-01-01",
+      "updatedAt": "2026-12-15",
+      "visits": null,
+      "visitsSource": "none",
+      "successScore": null,
+      "variant": 6,
+      "theme": {
+        "bg": "#0A0B0D",
+        "gold": "#E8B45A",
+        "accent": "#E8B45A",
+        "canvasGlow": null
+      },
+      "perchSelector": "[data-texugo-perch]",
+      "snapshot": {
+        "file": "snapshots/profile.html",
+        "css": "snapshots/profile.css",
+        "sha256": null
+      },
+      "weight": 1,
+      "enabled": true
+    },
+    {
+      "id": "olympus",
+      "url": "https://olympus.7badger.com/",
+      "title": "OLYMPUS",
+      "tagline": "local-first training",
+      "lang": [
+        "en",
+        "pt",
+        "es",
+        "fr",
+        "de",
+        "ja",
+        "zh",
+        "ar"
+      ],
+      "createdAt": "2025-11-02",
+      "updatedAt": "2026-12-15",
+      "visits": null,
+      "visitsSource": "none",
+      "successScore": null,
+      "variant": 3,
+      "theme": {
+        "bg": "#0B0C0F",
+        "gold": "#D4A574",
+        "accent": "#D4A574",
+        "canvasGlow": null
+      },
+      "perchSelector": "[data-texugo-perch]",
+      "snapshot": {
+        "file": "snapshots/olympus.html",
+        "css": "snapshots/olympus.css",
+        "sha256": null
+      },
+      "weight": 1,
+      "enabled": true
+    },
+    {
+      "id": "subalchemy",
+      "url": "https://subalchemy.7badger.com/",
+      "title": "SubAlchemy",
+      "tagline": "subtitle transmutation",
+      "lang": [
+        "pt",
+        "en"
+      ],
+      "createdAt": "2025-06-01",
+      "updatedAt": "2026-12-15",
+      "visits": null,
+      "visitsSource": "none",
+      "successScore": null,
+      "variant": 2,
+      "theme": {
+        "bg": "#05060F",
+        "gold": "#F0B429",
+        "accent": "#F0B429",
+        "canvasGlow": null
+      },
+      "perchSelector": "[data-texugo-perch]",
+      "snapshot": {
+        "file": "snapshots/subalchemy.html",
+        "css": "snapshots/subalchemy.css",
+        "sha256": null
+      },
+      "weight": 1,
+      "enabled": true
+    }
+  ]
+}</script>
+<template id="imm-templates">
+<template id="map-badger">
+  <section class="imm-map" data-map="badger" data-depth="0" aria-label="7badger">
+    <div class="map-chrome"><span class="id">7badger</span><span class="tagline">the origin</span><a class="open-live live" href="https://7badger.com/" target="_blank" rel="noopener">open live site ↗</a></div>
+    
+    
+<style>
+  #bg-field {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    /* fallback atmosphere: graphite field with faint accent gradients (they
+       follow --accent, so purple in dark / amber in light) — visible with JS
+       off, and remains under the canvas mesh as depth */
+    background:
+      radial-gradient(1100px 760px at 72% -12%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 62%),
+      radial-gradient(900px 640px at 8% 112%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 60%),
+      radial-gradient(1200px 900px at 50% 45%, var(--elevated), var(--bg) 78%);
+    opacity: 0;
+    transition: opacity 640ms var(--ease-out);
+  }
+  #bg-field.is-ready { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    #bg-field { transition: none; opacity: 1; }
+  }
+  /* one elevation above the field; header/rail/cta keep their own z-index */
+  #main, .site-footer { position: relative; z-index: 1; }
+</style>
+<canvas id="badger__bg-field" aria-hidden="true"></canvas>
+<div id="badger__cursor-glow" aria-hidden="true"></div>
+
+<a class="skip-link" href="#main">Pular para o conteúdo</a>
+<header class="site-header">
+  <div class="container">
+    
+    <a class="lockup" href="/" aria-label="7badger — software sob medida e agentes de IA">
+      <svg class="lockup-mark" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true" focusable="false">
+        <!-- the 7 -->
+        <path fill="currentColor" d="M8 6h56v10H36L20 58H6l20-42H8z" />
+        <!-- badger head fused into the stem foot: angular shield, ear, amber eye, dark seam -->
+        <path fill="currentColor" d="M8 34l18 2 4 16-8 8H8l-4-12z" />
+        <path fill="var(--bg)" d="M26 36l4 16-6 0-2-14z" />
+        <path fill="var(--bg)" d="M12 34l8-8 2 10z" />
+        <path fill="var(--bg)" d="M19 40h3l2 9-4 9-4-9z" />
+        <path fill="var(--bg)" d="M20 54l4 5-4 5-4-5z" />
+        <circle cx="12" cy="44" r="2.6" fill="var(--accent)" />
+        <!-- accent tick: the 7's signature cut -->
+        <path fill="var(--accent)" d="M56 6h8v4h-8z" opacity="0.9" />
+      </svg>
+      <span class="lockup-word" aria-hidden="true"><span class="accent-n">badger</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Menu">
+      <a href="#badger__services">Serviços</a>
+      <a href="#badger__work">Projetos</a>
+      <a href="#badger__process">Processo</a>
+      <a href="#badger__agent">Agente</a>
+      <a href="#badger__faq">FAQ</a>
+      <a href="#badger__contact">Contato</a>
+    </nav>
+    <div class="header-actions">
+      <nav class="lang-switch" aria-label="Idioma">
+        <a href="/" lang="pt-BR" hreflang="pt-BR" aria-current="page">pt-BR</a>
+        <a href="/en/" lang="en" hreflang="en">en</a>
+        <a href="/es/" lang="es" hreflang="es">es</a>
+      </nav>
+      
+      <a data-texugo-perch="" class="btn btn-primary cta-full" href="#badger__agent" data-chat-open="" rel="noopener">Falar com a gente</a>
+      <a data-texugo-perch="" class="btn btn-primary cta-icon" href="#badger__agent" data-chat-open="" rel="noopener" aria-label="Falar com a gente">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M3.4 20.4l17.4-8.4L3.4 3.6l.1 6.6 10.9 1.8-10.9 1.8-.1 6.6z" /></svg>
+      </a><button id="badger__theme-toggle" class="theme-toggle" type="button" data-theme-toggle="" aria-label="Alternar tema claro e escuro" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 14.4A8.4 8.4 0 0 1 9.6 3.4a8.4 8.4 0 1 0 11 11z" /></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7" /></svg>
+      </button>
+      <button data-texugo-perch="" id="badger__menu-toggle" class="btn btn-ghost menu-toggle" aria-expanded="false" aria-controls="site-menu">Menu</button>
+    </div>
+  </div>
+  <div id="badger__site-menu" class="mobile-nav" hidden>
+    <nav aria-label="Menu">
+      <a href="#badger__services">Serviços</a>
+      <a href="#badger__work">Projetos</a>
+      <a href="#badger__process">Processo</a>
+      <a href="#badger__agent">Agente</a>
+      <a href="#badger__faq">FAQ</a>
+      <a href="#badger__contact">Contato</a>
+      
+      <nav class="mobile-lang" aria-label="Idioma">
+        <a href="/" lang="pt-BR" hreflang="pt-BR" aria-current="page">pt-BR</a>
+        <a href="/en/" lang="en" hreflang="en">en</a>
+        <a href="/es/" lang="es" hreflang="es">es</a>
+      </nav>
+      <a data-texugo-perch="" class="btn btn-primary" href="#badger__contact" rel="noopener">Falar com a gente</a>
+    </nav>
+  </div>
+</header>
+
+
+<section aria-label="badger" role="region">
+  
+  
+<section class="section hero" id="badger__hero" aria-labelledby="badger__hero-title">
+  <div class="hero-halo" data-halo="" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow" data-reveal="" style="--wi: 0">Estúdio de software e agentes de IA</p>
+      <h1 data-texugo-perch="" id="badger__hero-title" class="hero-title">
+        <span class="line"><span class="w" data-reveal="" style="--wi: 1">Software</span> <span class="w" data-reveal="" style="--wi: 2">sob</span> <span class="w" data-reveal="" style="--wi: 3">medida,</span> </span>
+        <span class="line line-accent"><span class="w" data-reveal="" style="--wi: 4">em</span> <span class="w" data-reveal="" style="--wi: 5">produção.</span> </span>
+      </h1>
+      <p class="hero-subtitle" data-reveal="" style="--wi: 6">Construímos sistemas, agentes de IA e automações que rodam em produção — e mostramos o código.</p>
+      <div class="hero-actions" data-reveal="" style="--wi: 7">
+        <a data-texugo-perch="" class="btn btn-primary" href="#badger__agent" data-chat-open="">Abrir chat</a>
+        <a class="hero-link" href="#badger__work" rel="noopener">Ver projetos<span class="hero-link-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    
+    <svg class="hero-glyph" data-draw-svg="" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+      <path data-draw="" d="M52 44 H196 L98 208" fill="none" stroke="var(--line-strong)" stroke-width="14" stroke-linecap="square" stroke-linejoin="miter" />
+      <path data-draw="" d="M170 37h34v6h-34z" fill="var(--accent)" opacity="0.9" />
+    </svg>
+  </div>
+</section>
+
+  
+  
+<div class="stripe-band" aria-hidden="true"></div>
+<div class="marquee" aria-hidden="true">
+  <ul class="marquee-track"><li>Sistemas sob medida</li><li>Agentes de IA</li><li>Automações</li><li>Integrações</li><li>WhatsApp API</li><li>Sites rápidos</li><li>Deploy contínuo</li><li>Multiagentes</li><li>Sistemas sob medida</li><li>Agentes de IA</li><li>Automações</li><li>Integrações</li><li>WhatsApp API</li><li>Sites rápidos</li><li>Deploy contínuo</li><li>Multiagentes</li></ul>
+</div>
+
+  
+  
+<section id="badger__about" class="section" data-section="" data-rail-no="01" aria-labelledby="badger__about-title">
+  <div class="container section-rail"><div class="rail-index">
+  <ol>
+    <li data-rail-for="about"><span class="no" aria-hidden="true">01</span><a href="#badger__about"><span class="rail-label">Quem somos</span></a></li>
+    <li data-rail-for="services"><span class="no" aria-hidden="true">02</span><a href="#badger__services"><span class="rail-label">O que fazemos</span></a></li>
+    <li data-rail-for="work"><span class="no" aria-hidden="true">03</span><a href="#badger__work"><span class="rail-label">Projetos</span></a></li>
+    <li data-rail-for="process"><span class="no" aria-hidden="true">04</span><a href="#badger__process"><span class="rail-label">Como trabalhamos</span></a></li>
+    <li data-rail-for="agent"><span class="no" aria-hidden="true">05</span><a href="#badger__agent"><span class="rail-label">Agente</span></a></li>
+    <li data-rail-for="faq"><span class="no" aria-hidden="true">06</span><a href="#badger__faq"><span class="rail-label">Perguntas frequentes</span></a></li>
+    <li data-rail-for="contact"><span class="no" aria-hidden="true">07</span><a href="#badger__contact"><span class="rail-label">Contato</span></a></li>
+  </ol>
+</div>
+    <div class="section-body about-body" data-reveal-group="">
+      <p class="eyebrow" data-reveal="">Quem somos</p>
+      <h2 data-texugo-perch="" id="badger__about-title" data-reveal="">Time pequeno, padrão alto.</h2>
+      <p class="about-lead" data-reveal="">Estúdio brasileiro de software: sistemas sob medida, agentes de IA e automações, do diagnóstico ao deploy.</p>
+      <p data-reveal="">Sem camada de gerente: você fala direto com quem escreve o código e vê algo rodando toda semana.</p>
+      <div class="stat-row" data-reveal="">
+        <div class="stat"><span class="stat-value">4</span><span class="stat-label">projetos reais, 2 com código público</span></div>
+        <div class="stat"><span class="stat-value">4</span><span class="stat-label">frentes de trabalho</span></div>
+        <div class="stat"><span class="stat-value">100%</span><span class="stat-label">do código é seu</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  
+  <section id="badger__services" class="section" data-section="" data-rail-no="02" aria-labelledby="badger__services-title">
+  <div class="container section-rail"><div class="rail-index">
+  <ol>
+    <li data-rail-for="about"><span class="no" aria-hidden="true">01</span><a href="#badger__about"><span class="rail-label">Quem somos</span></a></li>
+    <li data-rail-for="services"><span class="no" aria-hidden="true">02</span><a href="#badger__services"><span class="rail-label">O que fazemos</span></a></li>
+    <li data-rail-for="work"><span class="no" aria-hidden="true">03</span><a href="#badger__work"><span class="rail-label">Projetos</span></a></li>
+    <li data-rail-for="process"><span class="no" aria-hidden="true">04</span><a href="#badger__process"><span class="rail-label">Como trabalhamos</span></a></li>
+    <li data-rail-for="agent"><span class="no" aria-hidden="true">05</span><a href="#badger__agent"><span class="rail-label">Agente</span></a></li>
+    <li data-rail-for="faq"><span class="no" aria-hidden="true">06</span><a href="#badger__faq"><span class="rail-label">Perguntas frequentes</span></a></li>
+    <li data-rail-for="contact"><span class="no" aria-hidden="true">07</span><a href="#badger__contact"><span class="rail-label">Contato</span></a></li>
+  </ol>
+</div>
+    <div class="section-body">
+      <p class="eyebrow" data-reveal="">O que fazemos</p>
+      <h2 data-texugo-perch="" id="badger__services-title" data-reveal="">Quatro frentes, um time só.</h2>
+      <p data-reveal="">Quatro frentes, um padrão só: código legível, integração estável e entrega semanal. Você contrata o problema resolvido, não um pacote de horas.</p>
+      
+      <div class="service-grid" data-reveal-group="">
+        <article data-texugo-perch="" class="service-card" data-reveal="" data-service-card="">
+          <span class="svc-index" aria-hidden="true">01</span>
+          <h3 data-texugo-perch="">Sistemas sob medida</h3>
+          <p>ERPs leves, painéis internos e integrações entre ferramentas que não se falam. Documentação inclusa, para o próximo dev não sofrer.</p>
+        </article>
+        <article data-texugo-perch="" class="service-card" data-reveal="" data-service-card="">
+          <span class="svc-index" aria-hidden="true">02</span>
+          <h3 data-texugo-perch="">Agentes de IA</h3>
+          <p>Agentes no WhatsApp e no e-mail que respondem, qualificam o contato e chamam uma pessoa quando o assunto pede. Faro, Guarda e Toca entram no ar em breve, junto com a VPS.</p>
+        </article>
+        <article data-texugo-perch="" class="service-card" data-reveal="" data-service-card="">
+          <span class="svc-index" aria-hidden="true">03</span>
+          <h3 data-texugo-perch="">Automações e integrações</h3>
+          <p>Processo manual vira fluxo automático: captura, classificação e entrega de dados entre sistemas. Menos copiar e colar.</p>
+        </article>
+        <article data-texugo-perch="" class="service-card" data-reveal="" data-service-card="">
+          <span class="svc-index" aria-hidden="true">04</span>
+          <h3 data-texugo-perch="">Sites de alta conversão</h3>
+          <p>Páginas rápidas, com SEO técnico e três idiomas quando faz sentido. Cada seção leva a pessoa ao próximo passo.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+  
+  <section id="badger__work" class="section showcase" data-section="" data-rail-no="03" aria-labelledby="badger__work-title">
+  <div class="container">
+    <div class="showcase-aside">
+      <nav class="rail-index" aria-label="Índice de seções">
+  <ol>
+    <li data-rail-for="about"><span class="no" aria-hidden="true">01</span><a href="#badger__about"><span class="rail-label">Quem somos</span></a></li>
+    <li data-rail-for="services"><span class="no" aria-hidden="true">02</span><a href="#badger__services"><span class="rail-label">O que fazemos</span></a></li>
+    <li data-rail-for="work"><span class="no" aria-hidden="true">03</span><a href="#badger__work"><span class="rail-label">Projetos</span></a></li>
+    <li data-rail-for="process"><span class="no" aria-hidden="true">04</span><a href="#badger__process"><span class="rail-label">Como trabalhamos</span></a></li>
+    <li data-rail-for="agent"><span class="no" aria-hidden="true">05</span><a href="#badger__agent"><span class="rail-label">Agente</span></a></li>
+    <li data-rail-for="faq"><span class="no" aria-hidden="true">06</span><a href="#badger__faq"><span class="rail-label">Perguntas frequentes</span></a></li>
+    <li data-rail-for="contact"><span class="no" aria-hidden="true">07</span><a href="#badger__contact"><span class="rail-label">Contato</span></a></li>
+  </ol>
+</nav>
+      <div data-reveal-group="">
+        <p class="eyebrow" data-reveal="">Projetos</p>
+        <h2 data-texugo-perch="" id="badger__work-title" data-reveal="">Reais e verificáveis.</h2>
+        <p data-reveal="">Quatro projetos reais: orquestração multiagente, descoberta de anime, legendas para TV e material didático. Links de OLYMPUS e SubAlchemy já no ar.</p>
+        <p class="work-note" data-reveal="">Projetos reais — os links de OLYMPUS e SubAlchemy já respondem; os demais entram no ar em breve.</p>
+      </div>
+    </div><div class="work-grid" data-reveal-group="">
+      <article data-texugo-perch="" class="project-card project-card--feature" data-reveal="">
+        <div class="project-head">
+          <span class="svc-index" aria-hidden="true">01</span>
+          <div>
+            <h3 data-texugo-perch="">OLYMPUS</h3>
+            <p class="project-tagline">Orquestração multiagente com memória.</p>
+          </div>
+        </div>
+        <figure data-texugo-perch="" class="project-visual"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" aria-hidden="true" focusable="false">
+  <defs>
+    <lineargradient id="badger__oc-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121418" />
+      <stop offset="1" stop-color="#0A0B0D" />
+    </lineargradient>
+    <g id="badger__oc-i1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 4.5h7l4.5 4.5V20H8z" />
+      <path d="M15 4.5V9h4.5" />
+      <path d="M11 13h6.5M11 16.5h4" />
+    </g>
+    <g id="badger__oc-i2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="7" r="2.4" />
+      <circle cx="7" cy="16.5" r="2.4" />
+      <circle cx="17" cy="16.5" r="2.4" />
+      <path d="M11 9.2L8.2 14.4M13 9.2l2.8 5.2M9.4 16.5h5.2" />
+    </g>
+    <g id="badger__oc-i3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 7h14M5 12h14M5 17h14" />
+      <circle cx="8.5" cy="7" r="1.7" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="12" r="1.7" fill="currentColor" stroke="none" />
+      <circle cx="11" cy="17" r="1.7" fill="currentColor" stroke="none" />
+    </g>
+    <g id="badger__oc-i4">
+      <path d="M12 11l7 3.1v6.5c0 3.6-3 5.9-7 7.2-4-1.3-7-3.6-7-7.2v-6.5z" fill="var(--accent)" />
+      <path d="M8.9 17.3l2.2 2.2 4.4-4.8" fill="none" stroke="#0A0B0D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="badger__oc-i5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="7" rx="6" ry="3" />
+      <path d="M6 7v10c0 1.66 2.7 3 6 3s6-1.34 6-3V7" />
+      <path d="M6 12c0 1.66 2.7 3 6 3s6-1.34 6-3" />
+    </g>
+  </defs>
+
+  <style>
+    .oc-f{font-family:'Space Grotesk','Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+    .oc-m{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace}
+    .oc-lbl{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:10px;letter-spacing:2px;text-anchor:middle;fill:#9AA0A8}
+    .oc-ov{color:var(--accent)}
+    /* Repouso = pipeline completo. O loop abre e fecha nesse mesmo frame,
+       então qualquer captura parada é uma capa legível. */
+    @media (prefers-reduced-motion:no-preference){
+      .oc-o1{animation:oc-o1 7s linear infinite}
+      .oc-o2{animation:oc-o2 7s linear infinite}
+      .oc-o3{animation:oc-o3 7s linear infinite}
+      .oc-o4{animation:oc-o4 7s linear infinite}
+      .oc-o5{animation:oc-o5 7s linear infinite}
+      .oc-spark{animation:oc-spark 7s linear infinite}
+      .oc-bar{animation:oc-bar 7s linear infinite}
+    }
+    @keyframes oc-o1{0%,18%{opacity:1}24%,93%{opacity:.5}96%,100%{opacity:1}}
+    @keyframes oc-o2{0%,2%{opacity:1}6%,20%{opacity:.5}24%,38%{opacity:1}42%,93%{opacity:.5}96%,100%{opacity:1}}
+    @keyframes oc-o3{0%,2%{opacity:1}6%,36%{opacity:.5}40%,56%{opacity:1}60%,93%{opacity:.5}96%,100%{opacity:1}}
+    @keyframes oc-o4{0%,2%{opacity:1}6%,54%{opacity:.5}58%,74%{opacity:1}78%,93%{opacity:.5}96%,100%{opacity:1}}
+    @keyframes oc-o5{0%,2%{opacity:1}6%,72%{opacity:.5}76%,100%{opacity:1}}
+    @keyframes oc-spark{0%{stroke-dashoffset:548;opacity:0}8%{opacity:1}90%{opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+    /* a barra acende, corre e apaga antes do reinício — sem salto no loop */
+    @keyframes oc-bar{0%{stroke-dashoffset:640;opacity:0}5%,88%{opacity:.62}96%,100%{stroke-dashoffset:0;opacity:0}}
+  </style>
+
+  <!-- full bleed: sem moldura interna — a borda é da figure -->
+  <rect width="720" height="360" fill="url(#oc-bg)" />
+
+  <!-- cabeçalho -->
+  <text x="36" y="46" class="oc-m" font-size="10" letter-spacing="2.6" fill="var(--accent)">7BADGER · ORQUESTRAÇÃO MULTI-AGENTE</text>
+  <text x="36" y="88" class="oc-f" font-size="38" font-weight="700" letter-spacing=".5" fill="#F2F3F5">OLYMPUS</text>
+  <text x="684" y="46" class="oc-m" font-size="10" letter-spacing="2" text-anchor="end" fill="#9AA0A8">LOOP 7S</text>
+  <line x1="36" y1="108" x2="684" y2="108" stroke="#1C2128" />
+
+  <!-- trilho + um spark que cruza o pipeline inteiro no loop -->
+  <path d="M116 160h86M400 160h86M542 160h86" stroke="#232A33" stroke-width="1.5" />
+  <path d="M258 160l9-11h68l9 11M258 160h86M258 160l9 11h68l9-11" fill="none" stroke="#232A33" stroke-width="1.5" stroke-linejoin="round" />
+  <path d="M156 156l4 4-4 4M440 156l4 4-4 4M582 156l4 4-4 4" fill="none" stroke="#2E3542" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  <line class="oc-spark" x1="116" y1="160" x2="684" y2="160" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="20 548" stroke-dashoffset="548" opacity="0" />
+
+  <!-- 1 plan -->
+  <g transform="translate(60,132)">
+    <rect width="56" height="56" rx="13" fill="#1A1E24" stroke="#262B33" />
+    <g class="oc-ov oc-o1">
+      <rect width="56" height="56" rx="13" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-width="1.5" />
+      <use href="#badger__oc-i1" transform="translate(10.8125,12.6875) scale(1.25)" />
+    </g>
+  </g>
+
+  <!-- 2 dispatch: três deuses em paralelo -->
+  <g transform="translate(202,132)">
+    <rect width="56" height="56" rx="13" fill="#1A1E24" stroke="#262B33" />
+    <g class="oc-ov oc-o2">
+      <rect width="56" height="56" rx="13" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-width="1.5" />
+      <use href="#badger__oc-i2" transform="translate(13,13.3125) scale(1.25)" />
+    </g>
+  </g>
+
+  <!-- 3 hops -->
+  <g transform="translate(344,132)">
+    <rect width="56" height="56" rx="13" fill="#1A1E24" stroke="#262B33" />
+    <g class="oc-ov oc-o3">
+      <rect width="56" height="56" rx="13" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-width="1.5" />
+      <use href="#badger__oc-i3" transform="translate(13,13) scale(1.25)" />
+    </g>
+  </g>
+
+  <!-- 4 verify: o escudo da marca aprovando o hop -->
+  <g transform="translate(486,132)">
+    <rect width="56" height="56" rx="13" fill="#1A1E24" stroke="#262B33" />
+    <g class="oc-ov oc-o4">
+      <rect width="56" height="56" rx="13" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-width="1.5" /><use href="#badger__oc-i4" transform="translate(13,3.75) scale(1.25)" />
+    </g>
+  </g>
+
+  <!-- 5 vault -->
+  <g transform="translate(628,132)">
+    <rect width="56" height="56" rx="13" fill="#1A1E24" stroke="#262B33" />
+    <g class="oc-ov oc-o5">
+      <rect width="56" height="56" rx="13" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-width="1.5" />
+      <use href="#badger__oc-i5" transform="translate(13,13) scale(1.25)" />
+    </g>
+  </g>
+
+  <!-- rótulos de estação -->
+  <text x="88" y="226" class="oc-lbl">PLAN</text>
+  <text x="230" y="226" class="oc-lbl">DEUSES</text>
+  <text x="372" y="226" class="oc-lbl">HOPS</text>
+  <text x="514" y="226" class="oc-lbl" letter-spacing="1.2">VERIFICAÇÃO</text>
+  <text x="656" y="226" class="oc-lbl">VAULT</text><text x="360" y="250" class="oc-m" font-size="9.5" letter-spacing=".9" text-anchor="middle" fill="#7E8794">um projeto entra · três deuses assumem em paralelo</text>
+  <text x="360" y="266" class="oc-m" font-size="9.5" letter-spacing=".9" text-anchor="middle" fill="#7E8794">cada hop termina em verify · o vault guarda o resultado</text>
+
+  <!-- linha do tempo de 7s, honesta ao tempo (não às posições) -->
+  <line x1="40" y1="300" x2="680" y2="300" stroke="#171B21" stroke-width="3" stroke-linecap="round" />
+  <line class="oc-bar" x1="40" y1="300" x2="680" y2="300" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="640 640" stroke-dashoffset="0" opacity=".62" />
+  <text x="40" y="322" class="oc-m" font-size="9" letter-spacing="1.2" fill="#7E8794">0s</text>
+  <text x="680" y="322" class="oc-m" font-size="9" letter-spacing="1.2" text-anchor="end" fill="#7E8794">7s · reinicia</text>
+</svg>
+
+        </figure>
+        <div class="project-lines">
+    <p class="project-line"><span class="line-label">Problema</span><span>Agentes soltos perdem contexto e não entregam um projeto inteiro.</span></p>
+    <p class="project-line"><span class="line-label">Solução</span><span>O OLYMPUS orquestra por deuses, executa em hops e guarda memória em vault.</span></p>
+  </div>
+        <ul class="chip-list"><li class="chip">Agentes de IA</li><li class="chip">Orquestração</li><li class="chip">LLM</li></ul>
+        <p class="meta"><span>Multiagente em produção</span><span aria-hidden="true">01 / 04</span></p>
+        <div class="work-actions">
+          <a data-texugo-perch="" class="btn btn-primary" href="https://olympus.7badger.com" target="_blank" rel="noopener noreferrer">Abrir site</a>
+          <a data-texugo-perch="" class="btn btn-ghost" href="https://github.com/texugo7badger/OLYMPUS" target="_blank" rel="noopener noreferrer">Repositório</a>
+        </div>
+      </article>
+      <article data-texugo-perch="" class="project-card" data-reveal="">
+        <div class="project-head">
+          <span class="svc-index" aria-hidden="true">02</span>
+          <div>
+            <h3 data-texugo-perch="">aime+</h3>
+            <p class="project-tagline">Descoberta de anime por swipe.</p>
+          </div>
+        </div>
+        <figure data-texugo-perch="" class="project-visual"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" aria-hidden="true" focusable="false">
+  <defs>
+    <lineargradient id="badger__ac-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121418" />
+      <stop offset="1" stop-color="#0A0B0D" />
+    </lineargradient>
+    <clippath id="badger__ac-clip"><rect x="312" y="40" width="376" height="280" rx="10" /></clippath>
+  </defs>
+
+  <style>
+    .ac-f{font-family:'Space Grotesk','Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+    .ac-m{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace}
+    .ac-num{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:13px;font-weight:600;letter-spacing:.8px;text-anchor:end;fill:var(--accent)}
+    .ac-tag{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:9px;letter-spacing:.9px;text-anchor:middle;fill:var(--accent)}
+    /* Repouso: deck parado, medidor cheio em 87% — o frame composto. */
+    .ac-n1,.ac-n2,.ac-n3,.ac-n4{opacity:0}
+    @media (prefers-reduced-motion:no-preference){
+      .ac-k1{animation:ac-k1 6s cubic-bezier(.34,1.15,.44,1) infinite}
+      .ac-k2{animation:ac-k2 6s cubic-bezier(.34,1.15,.44,1) infinite}
+      .ac-k3{animation:ac-k3 6s cubic-bezier(.34,1.15,.44,1) infinite}
+      /* linear: os cinco degraus do contador caem exatamente onde a barra os cruza */
+      .ac-meter{animation:ac-m 6s linear infinite}
+      .ac-n1{animation:ac-n1 6s linear infinite}
+      .ac-n2{animation:ac-n2 6s linear infinite}
+      .ac-n3{animation:ac-n3 6s linear infinite}
+      .ac-n4{animation:ac-n4 6s linear infinite}
+      .ac-n5{animation:ac-n5 6s linear infinite}
+    }
+    @keyframes ac-k1{0%,10%{transform:translateX(0)}26%{transform:translateX(-30px)}36%{transform:translateX(-30px)}56%{transform:translateX(8px)}68%,100%{transform:translateX(0)}}
+    @keyframes ac-k2{0%,10%{transform:translateX(0)}30%{transform:translateX(-14px)}40%{transform:translateX(-14px)}60%{transform:translateX(4px)}70%,100%{transform:translateX(0)}}
+    @keyframes ac-k3{0%,10%{transform:translateX(0)}34%{transform:translateX(-6px)}44%{transform:translateX(-6px)}64%{transform:translateX(2px)}74%,100%{transform:translateX(0)}}
+    /* o medidor sobe em degraus alinhados aos cinco números do contador */
+    @keyframes ac-m{0%,19%{stroke-dashoffset:236.6}21%,40%{stroke-dashoffset:176.8}42%,59%{stroke-dashoffset:116.9}61%,79%{stroke-dashoffset:59.8}81%,92%{stroke-dashoffset:0}99%,100%{stroke-dashoffset:236.6}}
+    /* o contador troca de número em crossfade — sem salto no reinício */
+    @keyframes ac-n1{0%{opacity:0}2%,19%{opacity:1}21%,100%{opacity:0}}
+    @keyframes ac-n2{0%,19%{opacity:0}21%,39%{opacity:1}41%,100%{opacity:0}}
+    @keyframes ac-n3{0%,40%{opacity:0}42%,58%{opacity:1}60%,100%{opacity:0}}
+    @keyframes ac-n4{0%,59%{opacity:0}61%,78%{opacity:1}80%,100%{opacity:0}}
+    @keyframes ac-n5{0%,79%{opacity:0}81%,90%{opacity:1}97%,100%{opacity:0}}
+  </style>
+
+  <!-- full bleed: sem moldura interna — a borda é da figure -->
+  <rect width="720" height="360" fill="url(#ac-bg)" />
+
+  <!-- coluna esquerda: marca + medidor -->
+  <text x="32" y="46" class="ac-m" font-size="10" letter-spacing="2.6" fill="var(--accent)">7BADGER · AIME</text>
+  <text x="32" y="94" class="ac-f" font-size="40" font-weight="700" letter-spacing=".5" fill="#F2F3F5">aime+</text>
+  <text x="32" y="118" class="ac-m" font-size="9.5" letter-spacing="1.4" fill="#9AA0A8">descoberta por swipe</text>
+  <line x1="32" y1="136" x2="300" y2="136" stroke="#1C2128" />
+
+  <text x="32" y="170" class="ac-m" font-size="9.5" letter-spacing="1.8" fill="#9AA0A8">PERFIL DE GOSTO</text>
+  <text class="ac-num ac-n1" x="300" y="170">0%</text>
+  <text class="ac-num ac-n2" x="300" y="170">22%</text>
+  <text class="ac-num ac-n3" x="300" y="170">44%</text>
+  <text class="ac-num ac-n4" x="300" y="170">65%</text>
+  <text class="ac-num ac-n5" x="300" y="170">87%</text>
+
+  <line x1="32" y1="184" x2="300" y2="184" stroke="#232932" stroke-width="8" stroke-linecap="round" />
+  <line class="ac-meter" x1="32" y1="184" x2="300" y2="184" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="236.6 272" stroke-dashoffset="0" />
+
+  <text x="32" y="218" class="ac-m" font-size="9" letter-spacing=".9" fill="#7E8794">deslize para avaliar</text>
+  <text x="32" y="236" class="ac-m" font-size="9" letter-spacing=".9" fill="#7E8794">o gosto é aprendido, não catalogado</text>
+
+  <!-- eixos de gosto (genéricos, sem títulos de obras); .ac-pill = superfície que carrega texto -->
+  <rect class="ac-pill" x="32" y="256" width="56" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="ac-tag" x="60" y="270">ritmo</text>
+  <rect class="ac-pill" x="96" y="256" width="46" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="ac-tag" x="119" y="270">tom</text>
+  <rect class="ac-pill" x="150" y="256" width="70" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="ac-tag" x="185" y="270">energia</text>
+
+  <text x="686" y="46" class="ac-m" font-size="9.5" letter-spacing="1.8" text-anchor="end" fill="#7E8794">LOOP 6S</text>
+
+  <!-- deck: profundidade por valor (não por alfa), para a sobreposição ficar limpa -->
+  <g clip-path="url(#ac-clip)">
+    <g class="ac-k3">
+      <g transform="translate(556,84) rotate(7 65 98)">
+        <rect width="130" height="196" rx="14" fill="#12151B" stroke="#1E242C" />
+        <rect x="1" y="1" width="128" height="62" rx="13" fill="#161A21" />
+        <circle cx="38" cy="32" r="16" fill="#222831" />
+        <rect x="68" y="20" width="28" height="5" rx="2.5" fill="#262C35" />
+        <rect x="68" y="31" width="18" height="4.5" rx="2.25" fill="#1F252D" />
+        <rect x="16" y="80" width="52" height="6" rx="3" fill="#262C35" />
+        <rect x="16" y="94" width="74" height="4.5" rx="2.25" fill="#1F252D" />
+        <rect x="16" y="104" width="46" height="4.5" rx="2.25" fill="#1F252D" />
+        <rect x="16" y="114" width="62" height="4.5" rx="2.25" fill="#1F252D" />
+      </g>
+    </g>
+
+    <g class="ac-k2">
+      <g transform="translate(458,66) rotate(3 65 98)">
+        <rect width="130" height="196" rx="14" fill="#171C24" stroke="#2A313B" />
+        <rect x="1" y="1" width="128" height="62" rx="13" fill="#1C222B" />
+        <circle cx="38" cy="32" r="16" fill="#29313C" />
+        <rect x="68" y="20" width="30" height="5" rx="2.5" fill="#333B47" />
+        <rect x="68" y="31" width="20" height="4.5" rx="2.25" fill="#262D37" />
+        <rect x="16" y="80" width="58" height="6" rx="3" fill="#333B47" />
+        <rect x="16" y="94" width="80" height="4.5" rx="2.25" fill="#262D37" />
+        <rect x="16" y="104" width="50" height="4.5" rx="2.25" fill="#262D37" />
+        <rect x="16" y="114" width="66" height="4.5" rx="2.25" fill="#262D37" /></g>
+    </g>
+
+    <g class="ac-k1">
+      <g transform="translate(352,50) rotate(-2 65 98)">
+        <rect width="130" height="196" rx="14" fill="#202631" stroke="#3A424E" />
+        <rect x="1" y="1" width="128" height="62" rx="13" fill="#262E3A" />
+        <circle cx="38" cy="32" r="17" fill="#333D4A" />
+        <circle cx="38" cy="32" r="7" fill="var(--accent)" opacity=".92" />
+        <rect x="68" y="19" width="30" height="5" rx="2.5" fill="#3E4854" />
+        <rect x="68" y="30" width="19" height="4.5" rx="2.25" fill="#2F3843" />
+        <rect x="16" y="80" width="70" height="6" rx="3" fill="#4A5462" />
+        <rect x="16" y="94" width="88" height="4.5" rx="2.25" fill="#333C48" />
+        <rect x="16" y="104" width="56" height="4.5" rx="2.25" fill="#333C48" />
+        <rect x="16" y="114" width="72" height="4.5" rx="2.25" fill="#333C48" />
+      </g>
+    </g>
+  </g>
+</svg>
+
+        </figure>
+        <div class="project-lines">
+    <p class="project-line"><span class="line-label">Problema</span><span>Descobrir anime bom virou rolagem infinita sem direção.</span></p>
+    <p class="project-line"><span class="line-label">Solução</span><span>O aime+ cruza o gosto num perfil próprio e entrega um deck de swipe com planejamento de energia por sessão.</span></p>
+  </div>
+        <ul class="chip-list"><li class="chip">Next.js</li><li class="chip">Prisma</li><li class="chip">SQLite</li></ul>
+        <p class="meta"><span>App próprio em desenvolvimento</span><span aria-hidden="true">02 / 04</span></p>
+        <div class="work-actions">
+          <span data-texugo-perch="" class="btn btn-soon" aria-disabled="true">Link em breve</span>
+        </div>
+      </article>
+      <article data-texugo-perch="" class="project-card" data-reveal="">
+        <div class="project-head">
+          <span class="svc-index" aria-hidden="true">03</span>
+          <div>
+            <h3 data-texugo-perch="">SubAlchemy</h3>
+            <p class="project-tagline">Legendas limpas na hora.</p>
+          </div>
+        </div>
+        <figure data-texugo-perch="" class="project-visual"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" aria-hidden="true" focusable="false">
+  <defs>
+    <lineargradient id="badger__sc-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121418" />
+      <stop offset="1" stop-color="#0A0B0D" />
+    </lineargradient>
+  </defs>
+
+  <style>
+    .sc-f{font-family:'Space Grotesk','Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+    .sc-m{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace}
+    .sc-chip{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:9px;letter-spacing:.8px;text-anchor:middle;fill:var(--accent)}
+    .sc-lbl{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:1.8px;fill:#9AA0A8}
+    .sc-cuet{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:8.5px;letter-spacing:.4px;fill:var(--accent)}
+    .sc-ts{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:7px;letter-spacing:0;fill:#7E8794}
+    .sc-n{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:11px;font-weight:600;fill:var(--accent)}
+    /* Repouso: os três blocos SRT completos — o frame final do loop.
+       Os blocos ficam visíveis no repouso; só os efeitos transitórios
+       (varredura, faísca) ficam ocultos. */
+    .sc-spark,.sc-scan{opacity:0}
+    @media (prefers-reduced-motion:no-preference){
+      .sc-scan{animation:sc-scan 7s linear infinite}
+      .sc-spark{animation:sc-spark 7s linear infinite}
+      .sc-cue1{animation:sc-c1 7s linear infinite}
+      .sc-cue2{animation:sc-c2 7s linear infinite}
+      .sc-cue3{animation:sc-c3 7s linear infinite}
+    }
+    /* a varredura desce o painel ORIGEM e apaga antes do reinício —
+       sem voltar a piscar no topo do loop */
+    @keyframes sc-scan{0%{transform:translateY(0);opacity:0}3%{opacity:.4}88%{transform:translateY(246px);opacity:.4}94%,100%{transform:translateY(246px);opacity:0}}
+    @keyframes sc-spark{0%{transform:translateX(0);opacity:0}6%{opacity:1}46%{opacity:1}52%,94%{transform:translateX(40px);opacity:0}100%{transform:translateX(0);opacity:0}}
+    @keyframes sc-c1{0%,9%{opacity:0}11%,97%{opacity:1}99%,100%{opacity:0}}
+    @keyframes sc-c2{0%,36%{opacity:0}38%,97%{opacity:1}99%,100%{opacity:0}}
+    @keyframes sc-c3{0%,64%{opacity:0}66%,97%{opacity:1}99%,100%{opacity:0}}
+  </style>
+
+  <!-- full bleed: sem moldura interna — a borda é da figure -->
+  <rect width="720" height="360" fill="url(#sc-bg)" />
+
+  <!-- coluna esquerda -->
+  <text x="32" y="46" class="sc-m" font-size="10" letter-spacing="2.6" fill="var(--accent)">7BADGER · SUBALCHEMY</text>
+  <text x="32" y="94" class="sc-f" font-size="40" font-weight="700" letter-spacing=".5" fill="#F2F3F5">SubAlchemy</text>
+  <text x="32" y="118" class="sc-m" font-size="9.5" letter-spacing="1.4" fill="#9AA0A8">legendas para TV, on-the-fly</text>
+  <line x1="32" y1="136" x2="300" y2="136" stroke="#1C2128" />
+
+  <text x="32" y="170" class="sc-lbl">ENTRADAS</text>
+  <!-- .sc-pill = superfície que carrega texto (excluída da checagem de sobreposição) -->
+  <rect class="sc-pill" x="32" y="184" width="42" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="sc-chip" x="53" y="198">VTT</text>
+  <rect class="sc-pill" x="82" y="184" width="42" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="sc-chip" x="103" y="198">ASS</text>
+  <rect class="sc-pill" x="132" y="184" width="42" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="sc-chip" x="153" y="198">SSA</text>
+  <rect class="sc-pill" x="32" y="214" width="42" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="sc-chip" x="53" y="228">ZIP</text>
+  <rect class="sc-pill" x="82" y="214" width="42" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="sc-chip" x="103" y="228">XZ</text>
+  <rect class="sc-pill" x="132" y="214" width="42" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="sc-chip" x="153" y="228">GZ</text>
+
+  <text x="32" y="266" class="sc-m" font-size="9" letter-spacing=".9" fill="#7E8794">1 executável · Windows, Linux, macOS</text>
+  <text x="32" y="284" class="sc-m" font-size="9" letter-spacing=".9" fill="#7E8794">cabeçalhos seguros: Tizen e Android TV</text>
+  <text x="32" y="302" class="sc-m" font-size="9" letter-spacing=".9" fill="#7E8794">PC como servidor ou VPS</text>
+
+  <text x="686" y="56" class="sc-m" font-size="9.5" letter-spacing="1.8" text-anchor="end" fill="#7E8794">LOOP 7S</text><!-- painel ORIGEM: linhas desalinhadas, uma delas quebrada -->
+  <rect data-texugo-perch="" class="sc-panel" x="320" y="40" width="150" height="280" rx="10" fill="#1E2127" stroke="#262C36" />
+  <text x="334" y="62" class="sc-lbl" letter-spacing="1.4">ORIGEM</text>
+  <text x="334" y="86" class="sc-ts" fill="#5E666F">WEBVTT</text>
+  <rect x="344" y="98" width="104" height="6" rx="3" fill="#3A424E" />
+  <rect x="336" y="116" width="82" height="5" rx="2.5" fill="#262D37" />
+  <rect x="356" y="128" width="40" height="5" rx="2.5" fill="#262D37" />
+  <rect x="350" y="150" width="100" height="6" rx="3" fill="#3A424E" />
+  <rect x="338" y="168" width="72" height="5" rx="2.5" fill="#262D37" />
+  <rect x="362" y="196" width="94" height="6" rx="3" fill="#3A424E" />
+  <rect x="346" y="214" width="60" height="5" rx="2.5" fill="#262D37" />
+  <rect x="336" y="240" width="104" height="6" rx="3" fill="#3A424E" />
+  <rect x="352" y="258" width="88" height="5" rx="2.5" fill="#262D37" />
+  <rect x="372" y="270" width="34" height="5" rx="2.5" fill="#262D37" />
+  <rect x="340" y="286" width="88" height="5" rx="2.5" fill="#262D37" />
+  <rect class="sc-scan" x="326" y="68" width="138" height="2" fill="var(--accent)" />
+
+  <!-- condutor -->
+  <line x1="476" y1="180" x2="492" y2="180" stroke="#3A424E" stroke-width="2" />
+  <path d="M492 174l8 6-8 6z" fill="#3A424E" />
+  <circle class="sc-spark" cx="476" cy="180" r="4" fill="var(--accent)" />
+
+  <!-- painel SRT: blocos numerados, timestamps reais, cabeçalhos seguros -->
+  <rect data-texugo-perch="" class="sc-panel" x="508" y="40" width="180" height="280" rx="10" fill="#171C24" stroke="#2A313B" />
+  <text x="522" y="62" class="sc-lbl" letter-spacing="1.4">SRT</text>
+  <g class="sc-cue1">
+    <text class="sc-n" x="522" y="92">1</text>
+    <text class="sc-ts" x="536" y="91">00:00:01,000 --&gt; 00:00:03,400</text>
+    <rect x="522" y="100" width="118" height="5" rx="2.5" fill="#4A5462" />
+    <rect x="522" y="111" width="90" height="5" rx="2.5" fill="#333C48" />
+  </g>
+  <g class="sc-cue2">
+    <text class="sc-n" x="522" y="166">2</text>
+    <text class="sc-ts" x="536" y="165">00:00:03,800 --&gt; 00:00:06,200</text>
+    <rect x="522" y="174" width="124" height="5" rx="2.5" fill="#4A5462" />
+    <rect x="522" y="185" width="98" height="5" rx="2.5" fill="#333C48" />
+  </g>
+  <g class="sc-cue3">
+    <text class="sc-n" x="522" y="240">3</text>
+    <text class="sc-ts" x="536" y="239">00:00:06,600 --&gt; 00:00:09,000</text>
+    <rect x="522" y="248" width="112" height="5" rx="2.5" fill="#4A5462" />
+    <rect x="522" y="259" width="84" height="5" rx="2.5" fill="#333C48" />
+  </g>
+  <text x="522" y="296" class="sc-ts">UTF-8 · cabeçalho TV-safe</text>
+</svg>
+
+        </figure>
+        <div class="project-lines">
+    <p class="project-line"><span class="line-label">Problema</span><span>Legendas em formatos tortos quebram a TV.</span></p>
+    <p class="project-line"><span class="line-label">Solução</span><span>O SubAlchemy converte VTT, ASS, SSA e arquivos ZIP, XZ ou GZ em SRT limpo na hora, com cabeçalhos seguros para TV.</span></p>
+  </div>
+        <ul class="chip-list"><li class="chip">Bun</li><li class="chip">TypeScript</li><li class="chip">SRT</li></ul>
+        <p class="meta"><span>Conversão on-the-fly em arquivo único</span><span aria-hidden="true">03 / 04</span></p>
+        <div class="work-actions">
+          <a data-texugo-perch="" class="btn btn-primary" href="https://subalchemy.7badger.com" target="_blank" rel="noopener noreferrer">Abrir site</a>
+          <a data-texugo-perch="" class="btn btn-ghost" href="https://github.com/texugo7badger/subalchemy" target="_blank" rel="noopener noreferrer">Repositório</a>
+        </div>
+      </article>
+      <article data-texugo-perch="" class="project-card" data-reveal="">
+        <div class="project-head">
+          <span class="svc-index" aria-hidden="true">04</span>
+          <div>
+            <h3 data-texugo-perch="">mirante</h3>
+            <p class="project-tagline">Material didático com apoio de IA.</p>
+          </div>
+        </div>
+        <figure data-texugo-perch="" class="project-visual"><svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" aria-hidden="true" focusable="false">
+  <defs>
+    <lineargradient id="badger__mr-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121418" />
+      <stop offset="1" stop-color="#0A0B0D" />
+    </lineargradient>
+    <clippath id="badger__mr-sky"><rect x="320" y="40" width="372" height="212" /></clippath>
+  </defs>
+
+  <style>
+    .mr-f{font-family:'Space Grotesk','Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+    .mr-m{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace}
+    .mr-chip{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:9px;letter-spacing:.8px;text-anchor:middle;fill:var(--accent)}
+    .mr-lbl{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:1.8px;fill:#9AA0A8}
+    .mr-ring{transform-box:fill-box;transform-origin:center}
+    /* Repouso: os três anéis estáticos, igualmente visíveis. */
+    .mr-d1,.mr-d2,.mr-d3{opacity:0}
+    @media (prefers-reduced-motion:no-preference){
+      .mr-r1{animation:mr-r 8s linear infinite}
+      .mr-r2{animation:mr-r 8s linear infinite;animation-delay:-2.666s}
+      .mr-r3{animation:mr-r 8s linear infinite;animation-delay:-5.333s}
+      .mr-glow{animation:mr-g 8s ease-in-out infinite}
+      .mr-d1{animation:mr-d1 8s linear infinite}
+      .mr-d2{animation:mr-d2 8s linear infinite}
+      .mr-d3{animation:mr-d3 8s linear infinite}
+    }
+    /* sonar: cada anel expande e apaga, defasado em 1/3 do loop */
+    @keyframes mr-r{
+      0%{transform:scale(.35);opacity:0}
+      8%{opacity:.5}
+      42%{transform:scale(1.15);opacity:.5}
+      58%,100%{transform:scale(1.35);opacity:0}
+    }
+    @keyframes mr-g{0%,100%{opacity:.12}50%{opacity:.18}}
+    /* cada ponto acende no pico do seu anel */
+    @keyframes mr-d1{0%,4%{opacity:0}12%,90%{opacity:.92}100%{opacity:0}}
+    @keyframes mr-d2{0%,37%{opacity:0}45%,90%{opacity:.92}100%{opacity:0}}
+    @keyframes mr-d3{0%,70%{opacity:0}78%,96%{opacity:.92}100%{opacity:0}}
+  </style>
+
+  <!-- full bleed: sem moldura interna — a borda é da figure -->
+  <rect width="720" height="360" fill="url(#mr-bg)" />
+
+  <!-- coluna esquerda -->
+  <text x="32" y="46" class="mr-m" font-size="10" letter-spacing="2.6" fill="var(--accent)">7BADGER · MIRANTE</text>
+  <text x="32" y="94" class="mr-f" font-size="40" font-weight="700" letter-spacing=".5" fill="#F2F3F5">mirante</text>
+  <text x="32" y="118" class="mr-m" font-size="9.5" letter-spacing="1.4" fill="#9AA0A8">material didático com IA</text>
+  <line x1="32" y1="136" x2="300" y2="136" stroke="#1C2128" />
+
+  <text x="32" y="170" class="mr-lbl">COBERTURA</text>
+  <rect class="mr-pill" x="32" y="184" width="56" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="mr-chip" x="60" y="198">BNCC</text>
+  <rect class="mr-pill" x="96" y="184" width="62" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="mr-chip" x="127" y="198">PAEBES</text>
+  <rect class="mr-pill" x="166" y="184" width="46" height="22" rx="11" fill="var(--accent)" fill-opacity=".08" stroke="var(--accent)" stroke-opacity=".5" />
+  <text class="mr-chip" x="189" y="198">PDF</text>
+
+  <text x="32" y="240" class="mr-m" font-size="8.6" letter-spacing=".5" fill="#7E8794">questões comentadas, do 1º ano ao 3º ano do EM</text>
+  <text x="32" y="258" class="mr-m" font-size="8.6" letter-spacing=".5" fill="#7E8794">planos de aula e radar por habilidade</text>
+  <text x="32" y="284" class="mr-m" font-size="8.6" letter-spacing=".5" fill="var(--accent)" opacity=".85">a IA apoia o professor — nunca substitui</text>
+  <text x="32" y="302" class="mr-m" font-size="8.6" letter-spacing=".5" fill="#7E8794">local-first: os dados ficam na escola</text>
+
+  <text x="686" y="56" class="mr-m" font-size="9.5" letter-spacing="1.8" text-anchor="end" fill="#7E8794">LOOP 8S</text>
+
+  <!-- mirante: céu, anéis de radar e colunas em camadas -->
+  <g clip-path="url(#mr-sky)">
+    <rect data-texugo-perch="" class="mr-panel" x="320" y="40" width="372" height="212" fill="#141820" />
+    <circle class="mr-glow" cx="520" cy="252" r="46" fill="var(--accent)" opacity=".12" />
+    <path d="M474 252a46 46 0 0 1 92 0z" fill="#232A33" stroke="var(--accent)" stroke-opacity=".7" />
+    <circle class="mr-ring mr-r1" cx="520" cy="252" r="70" fill="none" stroke="var(--accent)" stroke-opacity=".5" />
+    <circle class="mr-ring mr-r2" cx="520" cy="252" r="105" fill="none" stroke="var(--accent)" stroke-opacity=".35" />
+    <circle class="mr-ring mr-r3" cx="520" cy="252" r="140" fill="none" stroke="var(--accent)" stroke-opacity=".2" />
+    <circle class="mr-d1" cx="452" cy="216" r="3.5" fill="var(--accent)" />
+    <circle class="mr-d2" cx="596" cy="188" r="3.5" fill="var(--accent)" />
+    <circle class="mr-d3" cx="498" cy="112" r="3.5" fill="var(--accent)" />
+    <!-- colinas em camadas de grafite -->
+    <path d="M320 252c40-30 90-38 130-24l-20 24z" fill="#1A1F26" />
+    <path d="M692 252c-46-24-96-30-136-16l24 16z" fill="#1A1F26" />
+  </g>
+  <!-- mirante: deck e pilares (abaixo do recorte do céu) -->
+  <line x1="430" y1="252" x2="610" y2="252" stroke="#2A313B" stroke-width="3" />
+  <line x1="444" y1="252" x2="444" y2="292" stroke="#232A33" stroke-width="4" />
+  <line x1="598" y1="252" x2="598" y2="292" stroke="#232A33" stroke-width="4" />
+  <line x1="521" y1="252" x2="521" y2="300" stroke="#1E242C" stroke-width="3" />
+  <line x1="404" y1="292" x2="636" y2="292" stroke="#232A33" stroke-width="4" />
+  <rect data-texugo-perch="" class="mr-panel" x="320.5" y="40.5" width="371" height="279" rx="10" fill="none" stroke="#1E242C" />
+  <line x1="320" y1="252" x2="692" y2="252" stroke="#2A313B" />
+</svg>
+
+        </figure>
+        <div class="project-lines">
+    <p class="project-line"><span class="line-label">Problema</span><span>Professores passam horas montando questões alinhadas à BNCC.</span></p>
+    <p class="project-line"><span class="line-label">Solução</span><span>O mirante gera questões por habilidade, planos de aula em PDF e um radar de aprendizagem.</span></p>
+  </div>
+        <ul class="chip-list"><li class="chip">Next.js</li><li class="chip">TypeScript</li><li class="chip">LLM</li></ul>
+        <p class="meta"><span>MVP local-first em desenvolvimento</span><span aria-hidden="true">04 / 04</span></p>
+        <div class="work-actions">
+          <span data-texugo-perch="" class="btn btn-soon" aria-disabled="true">Link em breve</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+  
+  <section id="badger__process" class="section" data-section="" data-rail-no="04" aria-labelledby="badger__process-title">
+  <div class="container section-rail"><div class="rail-index">
+  <ol>
+    <li data-rail-for="about"><span class="no" aria-hidden="true">01</span><a href="#badger__about"><span class="rail-label">Quem somos</span></a></li>
+    <li data-rail-for="services"><span class="no" aria-hidden="true">02</span><a href="#badger__services"><span class="rail-label">O que fazemos</span></a></li>
+    <li data-rail-for="work"><span class="no" aria-hidden="true">03</span><a href="#badger__work"><span class="rail-label">Projetos</span></a></li>
+    <li data-rail-for="process"><span class="no" aria-hidden="true">04</span><a href="#badger__process"><span class="rail-label">Como trabalhamos</span></a></li>
+    <li data-rail-for="agent"><span class="no" aria-hidden="true">05</span><a href="#badger__agent"><span class="rail-label">Agente</span></a></li>
+    <li data-rail-for="faq"><span class="no" aria-hidden="true">06</span><a href="#badger__faq"><span class="rail-label">Perguntas frequentes</span></a></li>
+    <li data-rail-for="contact"><span class="no" aria-hidden="true">07</span><a href="#badger__contact"><span class="rail-label">Contato</span></a></li>
+  </ol>
+</div>
+    <div class="section-body">
+      <p class="eyebrow" data-reveal="">Como trabalhamos</p>
+      <h2 data-texugo-perch="" id="badger__process-title" data-reveal="">Quatro passos, sem mistério.</h2>
+      <p data-reveal="">Processo curto e visível: você sabe o que está sendo feito, quando e por quê. Nada de sumir por um mês e voltar com uma surpresa.</p>
+
+      
+      <div class="process-rail" data-process-rail="">
+        <span class="process-line" aria-hidden="true">
+          <span class="process-line-fill" data-process-line=""></span>
+        </span>
+        <ol class="process-list" data-reveal-group="">
+          <li class="process-step" data-reveal="" data-process-step="">
+            <span class="svc-index" aria-hidden="true">01</span>
+            <div class="process-copy">
+              <h3 data-texugo-perch="">Conversa e diagnóstico</h3>
+              <p>Levantamos o problema, o que já existe e o que dói hoje. Saímos com escopo e prazo por escrito.</p>
+            </div>
+          </li>
+          <li class="process-step" data-reveal="" data-process-step="">
+            <span class="svc-index" aria-hidden="true">02</span>
+            <div class="process-copy">
+              <h3 data-texugo-perch="">Protótipo navegável</h3>
+              <p>Em uma a duas semanas você vê a primeira versão rodando, mesmo incompleta. Corrigir no protótipo custa menos.</p>
+            </div>
+          </li>
+          <li class="process-step" data-reveal="" data-process-step="">
+            <span class="svc-index" aria-hidden="true">03</span>
+            <div class="process-copy">
+              <h3 data-texugo-perch="">Construção por entregas</h3>
+              <p>Toda semana tem algo novo para testar. Você acompanha o repositório e participa das decisões.</p>
+            </div>
+          </li>
+          <li class="process-step" data-reveal="" data-process-step="">
+            <span class="svc-index" aria-hidden="true">04</span>
+            <div class="process-copy">
+              <h3 data-texugo-perch="">Deploy e acompanhamento</h3>
+              <p>Colocamos no ar, monitoramos e ficamos por perto no período combinado. Código e acessos ficam com você.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+  
+  <section id="badger__agent" class="section" data-section="" data-rail-no="05" aria-labelledby="badger__agent-title">
+  <div class="container section-rail"><div class="rail-index">
+  <ol>
+    <li data-rail-for="about"><span class="no" aria-hidden="true">01</span><a href="#badger__about"><span class="rail-label">Quem somos</span></a></li>
+    <li data-rail-for="services"><span class="no" aria-hidden="true">02</span><a href="#badger__services"><span class="rail-label">O que fazemos</span></a></li>
+    <li data-rail-for="work"><span class="no" aria-hidden="true">03</span><a href="#badger__work"><span class="rail-label">Projetos</span></a></li>
+    <li data-rail-for="process"><span class="no" aria-hidden="true">04</span><a href="#badger__process"><span class="rail-label">Como trabalhamos</span></a></li>
+    <li data-rail-for="agent"><span class="no" aria-hidden="true">05</span><a href="#badger__agent"><span class="rail-label">Agente</span></a></li>
+    <li data-rail-for="faq"><span class="no" aria-hidden="true">06</span><a href="#badger__faq"><span class="rail-label">Perguntas frequentes</span></a></li>
+    <li data-rail-for="contact"><span class="no" aria-hidden="true">07</span><a href="#badger__contact"><span class="rail-label">Contato</span></a></li>
+  </ol>
+</div>
+    <div class="section-body">
+      <p class="eyebrow" data-reveal="">Agente</p>
+      <h2 data-texugo-perch="" id="badger__agent-title" data-reveal="">Fale com a gente agora.</h2>
+      <p data-reveal="">O Faro recebe você por aqui: escuta o seu negócio, entende a dor e mostra com calma o que o 7badger pode construir — do site ao agente de IA. Sem formulário e sem pressa.</p>
+
+      <div class="agent-launch" data-reveal="">
+        <button data-texugo-perch="" type="button" class="btn btn-primary btn-big" data-chat-open="">Abrir chat</button>
+        <small>Conversa criptografada no seu dispositivo. Os agentes respondem em texto; você pode escrever ou mandar áudio.</small>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="chat-modal" data-chat-modal="" hidden>
+    <div class="chat-backdrop" data-chat-close=""></div>
+    <div class="chat-dialog" role="dialog" aria-modal="true" aria-labelledby="badger__chat-modal-title">
+      <div class="chat-bg" aria-hidden="true"><span class="spot"></span><canvas class="chat-liquid" data-chat-liquid=""></canvas><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+      <div data-texugo-perch="" class="agent-panel chat-panel">
+        <div data-texugo-perch="" class="agent-panel-head">
+          <span class="dot" aria-hidden="true"></span><span id="badger__chat-modal-title">Chat 7badger</span>
+          <span class="agent-secure"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Chat criptografado</span>
+          <button type="button" class="chat-close" data-chat-close="" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </div>
+        <div data-texugo-perch="" class="agent-panel-body">
+          <div class="agent-log" data-chat-log="" aria-live="polite" data-greeting="Oi! Sou o Faro, do 7badger. Antes de eu falar de mim: o que te trouxe aqui hoje?"></div>
+          <div class="agent-suggest" role="list">
+            <button type="button" class="agent-chip" role="listitem" data-agent-suggest="" data-text="Quero um sistema sob medida.">Quero um sistema sob medida.</button>
+            <button type="button" class="agent-chip" role="listitem" data-agent-suggest="" data-text="Dá para automatizar meu WhatsApp?">Dá para automatizar meu WhatsApp?</button>
+            <button type="button" class="agent-chip" role="listitem" data-agent-suggest="" data-text="Preciso de um agente de IA.">Preciso de um agente de IA.</button>
+          </div>
+          <form data-agent-form="" data-endpoint="/api/agents/chat" data-offline="Deu uma pausa aqui do meu lado. Me conta sua ideia de novo em instantes ou deixe seu contato para a gente continuar.">
+            <label class="sr-only" for="badger__agent-input">Escreva sua mensagem</label>
+            <div class="agent-input-row">
+              <input id="badger__agent-input" name="message" type="text" autocomplete="off" maxlength="800" data-agent-input="" placeholder="Escreva sua mensagem">
+              <button type="button" class="chat-audio" data-chat-audio="" aria-label="Enviar áudio" title="Enviar áudio"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7" /></svg></button>
+              <button data-texugo-perch="" type="submit" class="btn btn-primary">Enviar mensagem</button>
+            </div>
+            <small>Conversa criptografada no seu dispositivo. Os agentes respondem em texto; você pode escrever ou mandar áudio.</small>
+          </form>
+          <form class="agent-contact" data-chat-contact-form="" hidden>
+            <label for="badger__agent-contact-input">Quando quiser continuar depois:</label>
+            <div class="agent-input-row">
+              <input id="badger__agent-contact-input" name="contact" type="text" autocomplete="email" maxlength="160" data-chat-contact-input="" placeholder="Seu e-mail ou WhatsApp">
+              <button data-texugo-perch="" type="submit" class="btn btn-primary">Deixar contato</button>
+            </div>
+            <small>Só usamos para retomar essa conversa com você. Sem spam.</small>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  
+  <section id="badger__faq" class="section" data-section="" data-rail-no="06" aria-labelledby="badger__faq-title">
+  <div class="container section-rail"><div class="rail-index">
+  <ol>
+    <li data-rail-for="about"><span class="no" aria-hidden="true">01</span><a href="#badger__about"><span class="rail-label">Quem somos</span></a></li>
+    <li data-rail-for="services"><span class="no" aria-hidden="true">02</span><a href="#badger__services"><span class="rail-label">O que fazemos</span></a></li>
+    <li data-rail-for="work"><span class="no" aria-hidden="true">03</span><a href="#badger__work"><span class="rail-label">Projetos</span></a></li>
+    <li data-rail-for="process"><span class="no" aria-hidden="true">04</span><a href="#badger__process"><span class="rail-label">Como trabalhamos</span></a></li>
+    <li data-rail-for="agent"><span class="no" aria-hidden="true">05</span><a href="#badger__agent"><span class="rail-label">Agente</span></a></li>
+    <li data-rail-for="faq"><span class="no" aria-hidden="true">06</span><a href="#badger__faq"><span class="rail-label">Perguntas frequentes</span></a></li>
+    <li data-rail-for="contact"><span class="no" aria-hidden="true">07</span><a href="#badger__contact"><span class="rail-label">Contato</span></a></li>
+  </ol>
+</div>
+    <div class="section-body">
+      <p class="eyebrow" data-reveal="">Perguntas frequentes</p>
+      <h2 data-texugo-perch="" id="badger__faq-title" data-reveal="">O que costumam perguntar.</h2>
+      
+      <div class="faq" data-reveal-group="" data-faq="">
+        <details data-reveal="">
+          <summary>Qual é o prazo típico de um projeto?</summary>
+          <div class="faq-answer-wrap"><div class="faq-answer"><p>Depende do escopo, e o prazo vai por escrito na proposta. Dividimos em entregas semanais para você ver algo rodando rápido.</p></div></div>
+        </details>
+        <details data-reveal="">
+          <summary>Como funciona o primeiro contato?</summary>
+          <div class="faq-answer-wrap"><div class="faq-answer"><p>A conversa inicial é leve e sem compromisso: entendemos o seu momento, o que incomoda e o que faria diferença. Se fizer sentido seguir, a gente desenha escopo e prazo juntos, com calma.</p></div></div>
+        </details>
+        <details data-reveal="">
+          <summary>Vocês usam IA de terceiros?</summary>
+          <div class="faq-answer-wrap"><div class="faq-answer"><p>Sim — agentes rodam sobre modelos como OpenAI, Anthropic ou opções abertas, conforme custo e qualidade. Você sabe qual provedor está em uso.</p></div></div>
+        </details>
+        <details data-reveal="">
+          <summary>Quem é dono do código?</summary>
+          <div class="faq-answer-wrap"><div class="faq-answer"><p>Você, sem licença escondida. Repositório, documentação e acessos ficam com você no fim.</p></div></div>
+        </details>
+        <details data-reveal="">
+          <summary>Como funciona o suporte depois da entrega?</summary>
+          <div class="faq-answer-wrap"><div class="faq-answer"><p>Cada projeto sai com garantia combinada em contrato para corrigir defeitos. Depois disso, é opcional: horas avulsas ou acompanhamento mensal.</p></div></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+  
+  <section id="badger__contact" class="section" data-section="" data-rail-no="07" aria-labelledby="badger__contact-title">
+  <div class="container">
+    <div class="contact-close" data-reveal-group="">
+      <p class="eyebrow" data-reveal="">Contato</p>
+      <h2 data-texugo-perch="" id="badger__contact-title" data-reveal="">Vamos tirar a ideia do papel.</h2>
+      
+      <p class="contact-promise" data-reveal="">Conta o que você precisa e o que já tentou. A resposta sai em até um dia útil, com uma pergunta a mais se for preciso.</p>
+      <div class="contact-action" data-reveal="">
+        <a data-texugo-perch="" class="btn btn-primary btn-big" href="#badger__agent" data-chat-open="">
+          Enviar mensagem
+        </a>
+        <p class="contact-availability">Segunda a sexta, 9h às 18h (BRT). Mensagem no fim de semana, a gente lê na segunda. Os projetos e o código aberto vivem no GitHub: github.com/texugo7badger.</p>
+      </div>
+      <ul class="contact-proof" data-reveal="">
+        <li class="stat">
+          <span class="stat-value" data-count="" data-count-to="3">3</span>
+          <span class="stat-label">projetos reais, 2 com código público</span>
+        </li>
+        <li class="stat">
+          <span class="stat-value" data-count="" data-count-to="4">4</span>
+          <span class="stat-label">frentes de trabalho</span>
+        </li>
+        <li class="stat">
+          <span class="stat-value" data-count="" data-count-to="100" data-count-suffix="%">100%</span>
+          <span class="stat-label">do código é seu</span>
+        </li>
+      </ul>
+      
+      <ul class="contact-links" data-reveal="">
+        
+        <li><a href="mailto:contato@7badger.com">contato@7badger.com</a></li>
+        <li><a href="https://github.com/texugo7badger" target="_blank" rel="noopener noreferrer">github.com/texugo7badger</a></li>
+        <li><a href="https://www.linkedin.com/in/texugo7badger" target="_blank" rel="noopener noreferrer">linkedin.com/in/texugo7badger</a></li>
+        <li><a href="https://www.instagram.com/7badger" target="_blank" rel="noopener noreferrer">@7badger</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</section>
+<footer class="site-footer">
+  <div class="container">
+    <p>Software sob medida, sem enrolação.</p>
+    <nav class="foot-nav" aria-label="Menu">
+      <a href="#badger__services">Serviços</a>
+      <a href="#badger__work">Projetos</a>
+      <a href="#badger__process">Processo</a>
+      <a href="#badger__agent">Agente</a>
+      <a href="#badger__faq">FAQ</a>
+      <a href="#badger__contact">Contato</a>
+    </nav>
+    <small>Feito com Eleventy, Rust e café · Atendimento remoto · Brasil</small>
+    <small>© 2026 7badger. Todos os direitos reservados.</small>
+  </div>
+</footer>
+
+
+<aside class="floating-cta" data-floating="" hidden>
+  <button type="button" class="modal-close floating-dismiss" data-floating-dismiss="" aria-label="Fechar o convite">×</button>
+  
+  <svg class="mark" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 5.5h15v10.5H9.5L4.5 20z" />
+    <path d="M8.5 9.5h7" />
+    <path d="M8.5 12.5h4" />
+    <circle cx="18.7" cy="18.2" r="1.4" fill="var(--accent)" stroke="none" />
+  </svg>
+  <p class="floating-label">Bora conversar?</p>
+  <p class="floating-hint" data-hint="">Conversa direta com o Faro, o apresentador do estúdio.</p>
+  <div hidden data-hint-pool="">Conte o problema; a proposta sai em até um dia útil.
+Sistema, agente, automação ou site — a gente descobre junto.</div>
+  <a data-texugo-perch="" class="btn btn-primary" href="#badger__agent" data-chat-open="" aria-label="Abrir chat">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M3.4 20.4l17.4-8.4L3.4 3.6l.1 6.6 10.9 1.8-10.9 1.8-.1 6.6z" /></svg>
+    <span class="cta-text">Abrir chat</span>
+  </a>
+</aside>
+
+<div class="progress-bar" data-progress="" aria-hidden="true"></div>
+
+  
+  </section>
+</template>
+
+<template id="map-profile">
+  <section class="imm-map" data-map="profile" data-depth="0" aria-label="texugo">
+    <div class="map-chrome"><span class="id">texugo</span><span class="tagline">the human page</span><a class="open-live live" href="https://texugo.7badger.com/" target="_blank" rel="noopener">open live site ↗</a></div>
+    
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-head">
+    <div class="wrap head-row">
+      <a class="brand" href="/" aria-label="texugo — início">
+        <img decoding="async" loading="lazy" src="https://texugo.7badger.com/assets/icon.svg" alt="" width="34" height="34">
+        <span>7badger</span>
+      </a>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a href="#profile__trabalho">Trabalho</a>
+        <a href="#profile__olympus">OLYMPUS</a>
+        <a href="#profile__linguagens">Linguagens</a>
+        <a href="#profile__contato">Contato</a>
+      </nav>
+      <div class="lang-switch" aria-label="Idioma">
+        <a href="/" aria-current="page" lang="pt-BR">PT</a>
+        <a href="/en/" lang="en">EN</a>
+      </div>
+      <a class="head-link" href="https://github.com/texugo7badger" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <section aria-label="profile" role="region">
+    <section class="hero wrap" aria-labelledby="profile__hero-title">
+      <p class="kicker"><span class="tick" aria-hidden="true"></span>texugo · engenheiro de software</p>
+      <div class="hero-grid">
+        <h1 data-texugo-perch="" id="profile__hero-title">Sistemas que continuam rodando depois da entrega.</h1>
+        <div class="hero-aside">
+          <p class="lead">Agentes, integrações e produtos próprios. Engenharia de ponta a ponta — do schema do banco ao pixel do navegador.</p>
+          <div class="actions">
+            <a data-texugo-perch="" class="btn btn-primary" href="#profile__trabalho">Ver trabalho</a>
+            <a data-texugo-perch="" class="btn btn-ghost" href="https://github.com/texugo7badger" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+          <dl class="hero-meta">
+            <div><dt>Projetos</dt><dd>5, sendo 2 com código público</dd></div>
+            <div><dt>Base</dt><dd>Brasil · 7badger</dd></div>
+            <div><dt>Foco</dt><dd>agentes, dados e interface</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <figure data-texugo-perch="" class="signal-band">
+        <img decoding="async" loading="lazy" src="https://texugo.7badger.com/assets/pt-br/badger-signal.svg" width="720" height="160" alt="Campo de sinal da 7badger: o mark do texugo ao lado de uma malha de pontos que pulsa em onda.">
+        <figcaption>
+          <span>campo de sinal · identidade 7badger</span>
+          <span>brasil / br</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="profile__trabalho" class="work wrap" aria-labelledby="profile__work-title">
+      <header class="section-head">
+        <p class="kicker">01 / trabalho</p>
+        <h2 data-texugo-perch="" id="profile__work-title">Cinco projetos. Cada um com seu próprio artefato.</h2>
+        <p class="section-note">Nada de mockup genérico: cada projeto abaixo tem um SVG animado que representa o trabalho de verdade. Link de repositório só onde o código é público.</p>
+      </header>
+
+      <div class="project-grid">
+        <article class="project project-olympus">
+          <div class="project-top">
+            <p class="project-meta">público · AGPL-3.0 · TypeScript</p>
+            <h3 data-texugo-perch="">OLYMPUS</h3>
+            <p class="project-desc">Workspace multiagente com dez deuses: planeja, despacha e verifica projetos de verdade, em hops curtos e auditáveis.</p>
+            <p class="project-note">Tudo que o OLYMPUS faz, eu faço também. Ele é orgânico, vivo, sempre atualizado — e sempre gratuito.</p>
+            <p class="project-links">
+              <a href="https://github.com/texugo7badger/OLYMPUS" target="_blank" rel="noopener noreferrer">Repositório <span aria-hidden="true">↗</span></a>
+              <a href="https://olympus.7badger.com" target="_blank" rel="noopener noreferrer">Site <span aria-hidden="true">↗</span></a>
+            </p>
+          </div>
+          <figure data-texugo-perch="">
+            <img decoding="async" src="https://texugo.7badger.com/assets/pt-br/olympus-flow.svg" width="720" height="220" loading="lazy" alt="Pipeline do OLYMPUS: um projeto entra, três deuses assumem, hops paralelos rodam, a verificação fecha e o resultado é arquivado no vault.">
+          </figure>
+        </article>
+
+        <aside data-texugo-perch="" class="studio-card" aria-labelledby="profile__studio-title">
+          <p class="project-meta">privado · estúdio</p>
+          <h3 data-texugo-perch="" id="profile__studio-title">7badger</h3>
+          <p class="project-desc">A casa de software e automações: sistemas sob medida, agentes de IA para atendimento e suporte, e pipelines de leads, clientes e operações.</p>
+          <ul class="service-list">
+            <li><span>Faro</span> atendimento</li>
+            <li><span>Guarda</span> suporte</li>
+            <li><span>Toca</span> operações</li>
+          </ul>
+          <p class="project-links"><a href="https://7badger.com" target="_blank" rel="noopener noreferrer">7badger.com <span aria-hidden="true">↗</span></a></p>
+          <p class="mono-note">07 / studio</p>
+        </aside>
+
+        <article class="project project-aime">
+          <div class="project-top">
+            <p class="project-meta">privado · produto próprio</p>
+            <h3 data-texugo-perch="">aime+</h3>
+            <p class="project-desc">App de descoberta de anime: um deck de swipe que molda um perfil de gosto vivo e um orçamento de energia que decide quando é hora de parar de assistir.</p>
+            <p class="project-note">Auth própria e camada de dados própria — sem provedor de identidade de terceiros.</p>
+          </div>
+          <figure data-texugo-perch="">
+            <img decoding="async" src="https://texugo.7badger.com/assets/pt-br/aime-deck.svg" width="480" height="220" loading="lazy" alt="aime+: três cartas de descoberta deslizam em loop enquanto o medidor de perfil de gosto sobe até 87%.">
+          </figure>
+        </article>
+
+        <article class="project project-subalchemy">
+          <div class="project-top">
+            <p class="project-meta">público · MIT · Bun + TypeScript</p>
+            <h3 data-texugo-perch="">SubAlchemy</h3>
+            <p class="project-desc">Addon universal de legendas para Stremio. Cinco fontes, conversão de VTT, ASS, SSA, ZIP, XZ e GZ em SRT limpo na hora, com cabeçalhos seguros para TV.</p>
+            <p class="project-links">
+              <a href="https://github.com/texugo7badger/subalchemy" target="_blank" rel="noopener noreferrer">Repositório <span aria-hidden="true">↗</span></a>
+              <a href="https://subalchemy.7badger.com" target="_blank" rel="noopener noreferrer">Landing <span aria-hidden="true">↗</span></a>
+            </p>
+          </div>
+          <figure data-texugo-perch="">
+            <img decoding="async" src="https://texugo.7badger.com/assets/pt-br/subalchemy-cc.svg" width="480" height="270" loading="lazy" alt="SubAlchemy: selo CC pulsando enquanto barras de legenda digitam dentro de um frame seguro para TV.">
+          </figure>
+        </article>
+
+        <article class="project project-mirante">
+          <div class="project-top">
+            <p class="project-meta">privado · TypeScript</p>
+            <h3 data-texugo-perch="">mirante</h3>
+            <p class="project-desc">Suíte de IA para professores da rede pública brasileira: questões alinhadas à BNCC, gabaritos comentados, distratores pedagógicos, planos de aula em PDF e um radar de aprendizagem por habilidade.</p>
+            <p class="project-note">Local-first. Uma regra acima de todas: <em>a IA apoia o professor e nunca o substitui.</em></p>
+          </div>
+          <figure data-texugo-perch="">
+            <img decoding="async" src="https://texugo.7badger.com/assets/pt-br/mirante-radar.svg" width="480" height="270" loading="lazy" alt="mirante: radar de quatro anéis varre a BNCC enquanto cinco habilidades acendem em âmbar.">
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <section id="profile__olympus" class="method wrap" aria-labelledby="profile__method-title">
+      <div class="method-head">
+        <p class="kicker">02 / método</p>
+        <h2 data-texugo-perch="" id="profile__method-title">O caminho de um hop.</h2>
+        <p class="section-note">O OLYMPUS não é um chat com etapas. É um pipeline com artefatos, verificação determinística e memória que persiste entre rodadas.</p>
+      </div>
+      <ol class="method-list">
+        <li>
+          <span class="step-n">01</span>
+          <div><h3 data-texugo-perch="">Planejar</h3><p>Um deus compõe o projeto em um plano de execução congelado, com critérios de aceite e portões de qualidade declarados antes do primeiro hop.</p></div>
+        </li>
+        <li>
+          <span class="step-n">02</span>
+          <div><h3 data-texugo-perch="">Despachar</h3><p>Deuses especialistas recebem tarefas assinadas e rodam em ondas paralelas, cada um com o contexto e as ferramentas que o hop exige.</p></div>
+        </li>
+        <li>
+          <span class="step-n">03</span>
+          <div><h3 data-texugo-perch="">Executar em hops</h3><p>Cada deus entrega um artefato autocontido; a espinha verifica o resultado de forma determinística antes de liberar o próximo passo.</p></div>
+        </li>
+        <li>
+          <span class="step-n">04</span>
+          <div><h3 data-texugo-perch="">Persistir memória</h3><p>Os resultados alimentam o vault. A próxima rodada começa mais esperta, sem redescobrir o que a anterior já provou.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="profile__linguagens" class="stack wrap" aria-labelledby="profile__stack-title">
+      <header class="section-head">
+        <p class="kicker">03 / linguagens</p>
+        <h2 data-texugo-perch="" id="profile__stack-title">Nível honesto, amarrado ao que existe.</h2>
+        <p class="section-note">Sem porcentagem inventada. Cada linha aponta para trabalho que está neste portfólio ou na operação da 7badger.</p>
+      </header>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Linguagem</th><th scope="col">Nível</th><th scope="col">Onde aparece</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">TypeScript</th><td>produção</td><td>OLYMPUS, SubAlchemy, aime+, mirante, interface do site 7badger</td></tr>
+            <tr><th scope="row">JavaScript</th><td>produção</td><td>runtime do site 7badger: canvas, tooling de build e interações de navegador</td></tr>
+            <tr><th scope="row">Docker</th><td>produção</td><td>imagens multi-stage e deploy com Traefik para a lane dinâmica do 7badger</td></tr>
+            <tr><th scope="row">CSS</th><td>produção</td><td>design system token-first, camadas graphite e um único acento âmbar</td></tr>
+            <tr><th scope="row">Rust</th><td>domínio</td><td>servidor web axum do 7badger, com fmt, clippy e testes travados no CI</td></tr>
+            <tr><th scope="row">SQL</th><td>domínio</td><td>dados do aime+ em SQLite; schema Postgres para sistemas do estúdio</td></tr>
+            <tr><th scope="row">Python</th><td>estudo</td><td>automação e experimentos; ainda não em trabalho entregue</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="profile__contato" class="contact wrap" aria-labelledby="profile__contact-title">
+      <div data-texugo-perch="" class="contact-panel">
+        <div>
+          <p class="kicker">04 / contato</p>
+          <h2 data-texugo-perch="" id="profile__contact-title">Vamos construir algo que dure.</h2>
+          <p class="lead">Se o problema é real e o sistema precisa continuar de pé depois da entrega, a conversa começa pelo que já existe — não por uma promessa.</p>
+        </div>
+        <div class="contact-links">
+          <a href="https://github.com/texugo7badger" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span aria-hidden="true">↗</span></a>
+          <a href="https://7badger.com" target="_blank" rel="noopener noreferrer"><span>7badger.com</span><span aria-hidden="true">↗</span></a>
+          <a href="https://subalchemy.7badger.com" target="_blank" rel="noopener noreferrer"><span>SubAlchemy</span><span aria-hidden="true">↗</span></a>
+          <a href="https://olympus.7badger.com" target="_blank" rel="noopener noreferrer"><span>OLYMPUS</span><span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <footer class="site-foot wrap">
+    <p>Feito à mão, como tudo que leva a bandeira 7badger.</p>
+    <p class="mono-note">texugo.7badger.com · 2026 · <a rel="noopener noreferrer" target="_blank" href="https://texugo.7badger.com/" class="texugo-sig" aria-label="Texugo Signature" title="Texugo Signature"><svg viewBox="0 0 128 128" width="20" height="20" aria-hidden="true"><rect width="128" height="128" fill="var(--bg,#0A0B0D)" /><text x="8" y="20" font-family="ui-monospace,'JetBrains Mono',Menlo,monospace" font-size="13" font-weight="600" fill="currentColor" xml:space="preserve"><tspan x="8" dy="0">    /\  /\</tspan><tspan x="8" dy="15">   (  \/  )</tspan><tspan x="8" dy="15">  .--------.</tspan><tspan x="8" dy="15">  |  o  o  |</tspan><tspan x="8" dy="15">  |__/  \__|</tspan><tspan x="8" dy="15">   /|    |\</tspan><tspan x="8" dy="15">  (_|    |_)</tspan></text></svg></a><a href="/.well-known/security.txt">security.txt</a></p>
+  </footer>
+<canvas class="texugo-canvas" data-texugo-canvas="" aria-hidden="true"></canvas>
+
+
+  </section>
+</template>
+
+<template id="map-olympus">
+  <section class="imm-map" data-map="olympus" data-depth="0" aria-label="OLYMPUS">
+    <div class="map-chrome"><span class="id">OLYMPUS</span><span class="tagline">local-first training</span><a class="open-live live" href="https://olympus.7badger.com/" target="_blank" rel="noopener">open live site ↗</a></div>
+    
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><lineargradient id="olympus__peak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D4A574" /><stop offset=".34" stop-color="#C4756A" /><stop offset=".68" stop-color="#9B7BAE" /><stop offset="1" stop-color="#6BAEB5" /></lineargradient></defs></svg>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<div class="fx" aria-hidden="true"></div>
+<div id="olympus__loader" aria-hidden="true"><div class="ld">
+<svg class="ldmark" viewBox="0 0 512 512" width="512" height="512" aria-hidden="true"><style>.lda{transform-box:fill-box;transform-origin:center;animation:ldA 24s linear infinite}.ldb{transform-box:fill-box;transform-origin:center;animation:ldB 36s linear infinite}.ldp{animation:ldP 3.2s ease-in-out infinite}.ldp2{animation:ldP 3.2s ease-in-out .8s infinite}.ldp3{animation:ldP 3.2s ease-in-out 1.6s infinite}@keyframes ldA{to{transform:rotate(360deg)}}@keyframes ldB{to{transform:rotate(-360deg)}}@keyframes ldP{0%,100%{opacity:.35}50%{opacity:1}}</style><circle cx="256" cy="256" r="226" fill="none" stroke="var(--ln)" stroke-width="1" /><ellipse class="lda" cx="256" cy="256" rx="196" ry="74" fill="none" stroke="var(--gold)" stroke-width="2" stroke-opacity=".45" /><ellipse class="ldb" cx="256" cy="256" rx="196" ry="74" fill="none" stroke="var(--cyn)" stroke-width="1.6" stroke-opacity=".3" /><circle cx="256" cy="256" r="112" fill="none" stroke="var(--ln2)" stroke-width="1.4" /><path d="M256 168 L330 344 L280 344 L256 286 L232 344 L182 344 Z" fill="var(--gold)" /><circle class="ldp" cx="256" cy="108" r="7" fill="var(--pur)" /><circle class="ldp2" cx="452" cy="256" r="6" fill="var(--cyn)" /><circle class="ldp3" cx="96" cy="330" r="6" fill="var(--grn)" /></svg>
+<b>OLYMPUS</b><small data-i18n="loading">Loading the pantheon</small><div class="bar"><i></i></div>
+<div class="patch"><b>v0.1.51 — Audit Closure + Decision Ledger + P1-2 Odometer</b><span>Audit closure: menu-audit now counts from the deduped map (11 guide + 12 panes + 1 modal = 24) and fails on mismatch; m shortcut ignores contenteditable/modifiers; invalid oly_mode falls back to Simple; explicit win32 dir-fsync guard; busy lock fails closed for BURN confirm.</span><a target="_blank" href="https://github.com/texugo7badger/OLYMPUS/releases/tag/v0.1.51" rel="noopener noreferrer" data-i18n="rel_notes">Release notes</a></div>
+</div></div>
+<header><div class="wrap hd">
+<a class="brand" href="/" aria-label="OLYMPUS home"><svg viewBox="0 0 128 128" aria-hidden="true"><g fill="none" stroke="var(--gold)"><ellipse class="orb-a" cx="64" cy="64" rx="56" ry="22" stroke-width="1.6" opacity=".38" transform="rotate(-24 64 64)" /><ellipse class="orb-b" cx="64" cy="64" rx="56" ry="22" stroke-width="1.3" opacity=".22" transform="rotate(38 64 64)" /><circle cx="64" cy="64" r="37.5" stroke-width="1.3" opacity=".22" /></g><path d="M64 37.5 L88 90.5 L75 90.5 L64 69.5 L53 90.5 L40 90.5 Z" fill="var(--gold)" /><circle class="bd bd1" cx="64" cy="28" r="2.25" fill="var(--pur)" /><circle class="bd bd2" cx="112" cy="52.5" r="2.5" fill="var(--cyn)" /><circle class="bd bd3" cx="16" cy="82.5" r="2.25" fill="var(--grn)" /></svg><span>OLYMPUS</span></a>
+<span class="vchip">v0.1.51</span>
+<label class="lang"><span class="vh" data-i18n="language">Language</span><select id="olympus__lang" aria-label="Language"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ar">العربية</option></select></label>
+<label class="theme"><span class="vh">Theme</span><select id="olympus__theme" aria-label="Theme"><option value="olympus">OLYMPUS</option><option value="vampire">Vampire</option><option value="celestial">Celestial</option><option value="paper">Paper</option><option value="bloom">Bloom</option><option value="mint">Mint</option></select></label>
+<span class="sp"></span>
+<nav aria-label="Primary"><a href="#olympus__install" data-i18n="nav_install">Install</a><a href="#olympus__walk" data-i18n="nav_walk">The walk</a><a href="#olympus__brain" data-i18n="nav_brain">Brain</a><a href="#olympus__pantheon" data-i18n="nav_pantheon">Pantheon</a><a href="#olympus__receipts" data-i18n="nav_receipts">Receipts</a><a target="_blank" data-texugo-perch="" class="btn sm js-dl" href="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.51/OLYMPUS-0.1.51-linux-x86_64.AppImage" rel="noopener noreferrer" data-i18n="nav_download">Download</a></nav>
+</div></header>
+<section aria-label="olympus" role="region">
+<section class="hero"><div class="wrap hg">
+<div>
+<p class="eyebrow">AGPL-3.0 · local-first · v0.1.51</p>
+<h1 data-texugo-perch=""><span data-i18n="hero_a">Declare the intent.</span><span data-i18n="hero_b">The machine verifies.</span></h1>
+<p class="lead" data-i18n="hero_lead">OLYMPUS turns human intent into verified execution. Ten gods plan, dispatch and prove the work — with deterministic gates first, expensive judgment only on what survived them, and a budget that never leaves the room.</p>
+<div class="cta"><a target="_blank" data-texugo-perch="" class="btn gold js-dl" href="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.51/OLYMPUS-0.1.51-linux-x86_64.AppImage" rel="noopener noreferrer"><span data-i18n="hero_download">Download the latest release</span> <span class="ar">↓</span></a><a data-texugo-perch="" class="btn" href="/mission/"><span data-i18n="hero_guide">Read the living guide</span> <span class="ar">→</span></a></div>
+<div class="meta"><span><b>96/96</b> <span data-i18n="hero_battery">suites green</span></span><span><b>13/13</b> <span data-i18n="hero_hygiene">release gates</span></span><span><b>OpenCode 2.5.1</b></span><span><b>8</b> <span data-i18n="hero_langs">languages</span></span></div>
+</div>
+<div class="orbit"><svg class="orbit-img" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="The OLYMPUS orbit mark"><style>@keyframes orbA{to{transform:rotate(360deg)}}@keyframes orbB{to{transform:rotate(-360deg)}}.orb-a{transform-box:fill-box;transform-origin:center;animation:orbA 52s linear infinite}.orb-b{transform-box:fill-box;transform-origin:center;animation:orbB 78s linear infinite}</style><ellipse class="orb-a" cx="256" cy="256" rx="226" ry="86" fill="none" stroke="var(--gold)" stroke-width="1.7" stroke-opacity=".42" /><ellipse class="orb-b" cx="256" cy="256" rx="226" ry="86" fill="none" stroke="var(--cyn)" stroke-width="1.3" stroke-opacity=".24" /><path d="M256 154 L352 368 L292 368 L256 282 L220 368 L160 368 Z" fill="var(--gold)" /><circle cx="256" cy="106" r="6" fill="var(--pur)" /><circle cx="462" cy="210" r="6" fill="var(--cyn)" /><circle cx="74" cy="338" r="5" fill="var(--grn)" /></svg></div>
+</div></section>
+<section id="olympus__install"><div class="wrap">
+<div class="sh" data-r=""><div><p class="eyebrow" data-i18n="install_eyebrow">00 — install</p><h2 data-texugo-perch="" data-i18n="install_title">From zero to the pantheon.</h2></div><p data-i18n="install_sub">The app ships as a Linux x86_64 AppImage. Windows runs it through WSL2; macOS runs it inside a Linux VM. No account, no telemetry.</p></div>
+<div class="wizbar" aria-hidden="true"><span><b>01</b> <span data-i18n="wiz_platform">Platform</span></span><span><b>02</b> <span data-i18n="wiz_download">Download</span></span><span><b>03</b> <span data-i18n="wiz_install">Install</span></span><span><b>04</b> <span data-i18n="wiz_connect">Connect</span></span></div>
+<div class="install-grid">
+<div data-r="">
+<div class="os-tabs" role="tablist" aria-label="Operating system"><button type="button" role="tab" aria-selected="true" class="on" data-os="linux" data-i18n="tab_linux">Linux</button><button type="button" role="tab" aria-selected="false" data-os="win" data-i18n="tab_windows">Windows · WSL2</button><button type="button" role="tab" aria-selected="false" data-os="mac" data-i18n="tab_mac">macOS · Linux VM</button></div>
+<div data-texugo-perch="" class="os-panel on" id="olympus__os-linux" role="tabpanel">
+<div class="step"><span class="sn">01</span><div><h4 data-i18n="linux_1t">Download the AppImage</h4><p data-i18n="linux_1p">Open the latest release and take the Linux x86_64 AppImage. No Node.js, no package manager.</p></div></div>
+<div class="step"><span class="sn">02</span><div><h4 data-i18n="linux_2t">Make it executable</h4><div class="cmd"><code>chmod +x OLYMPUS-*.AppImage</code><button class="copy" type="button" data-copy="chmod +x OLYMPUS-*.AppImage" data-i18n="copy">Copy</button></div></div></div>
+<div class="step"><span class="sn">03</span><div><h4 data-i18n="linux_3t">Run it</h4><div class="cmd"><code>./OLYMPUS-*.AppImage</code><button class="copy" type="button" data-copy="./OLYMPUS-*.AppImage" data-i18n="copy">Copy</button></div><p class="note" data-i18n="linux_note">On first run, connect a provider inside OpenCode. The zero-cost path is a local model (Ollama, LM Studio, vLLM or llama.cpp).</p></div></div>
+</div>
+<div data-texugo-perch="" class="os-panel" id="olympus__os-win" role="tabpanel">
+<div class="step"><span class="sn">01</span><div><h4 data-i18n="win_1t">Install WSL2</h4><div class="cmd"><code>wsl --install -d Ubuntu</code><button class="copy" type="button" data-copy="wsl --install -d Ubuntu" data-i18n="copy">Copy</button></div><p data-i18n="win_1p">Windows 10/11 with virtualization. WSLg provides the display; no X server is needed.</p></div></div>
+<div class="step"><span class="sn">02</span><div><h4 data-i18n="win_2t">Prepare Ubuntu</h4><div class="cmd"><code>sudo apt update &amp;&amp; sudo apt install -y libfuse2</code><button class="copy" type="button" data-copy="sudo apt update && sudo apt install -y libfuse2" data-i18n="copy">Copy</button></div></div></div>
+<div class="step"><span class="sn">03</span><div><h4 data-i18n="win_3t">Run the Linux build</h4><p data-i18n="win_3p">Download the AppImage inside Ubuntu, then chmod +x and run it. Windows itself is not a shipping target yet — WSL2 is the supported door.</p><p class="note" data-i18n="win_note">WSL is Windows-only. On macOS, use a Linux VM instead.</p></div></div>
+</div>
+<div data-texugo-perch="" class="os-panel" id="olympus__os-mac" role="tabpanel">
+<div class="step"><span class="sn">01</span><div><h4 data-i18n="mac_1t">Create a Linux VM</h4><p data-i18n="mac_1p">Install UTM or OrbStack and create an Ubuntu 24.04 arm64/x86_64 machine. WSL does not exist on macOS.</p></div></div>
+<div class="step"><span class="sn">02</span><div><h4 data-i18n="mac_2t">Install the runtime</h4><div class="cmd"><code>sudo apt update &amp;&amp; sudo apt install -y libfuse2</code><button class="copy" type="button" data-copy="sudo apt update && sudo apt install -y libfuse2" data-i18n="copy">Copy</button></div></div></div>
+<div class="step"><span class="sn">03</span><div><h4 data-i18n="mac_3t">Run the AppImage</h4><p data-i18n="mac_3p">Download the Linux x86_64 AppImage inside the VM, chmod +x and run it. A native macOS build is not shipped yet.</p><p class="note" data-i18n="mac_note">Apple Silicon needs an emulated x86_64 Linux VM for the current AppImage.</p></div></div>
+</div>
+<div class="src">
+<h4 data-i18n="src_title">Or run from source</h4>
+<p data-i18n="src_body">Node.js 22 LTS. The first command seeds node-gyp's header cache once; it is a no-op afterwards.</p>
+<div class="cmd"><code>git clone https://github.com/texugo7badger/OLYMPUS.git &amp;&amp; cd OLYMPUS &amp;&amp; node scripts/seed-node-headers.mjs &amp;&amp; npm ci &amp;&amp; npm run build:app &amp;&amp; npm start</code><button class="copy" type="button" data-copy="git clone https://github.com/texugo7badger/OLYMPUS.git && cd OLYMPUS && node scripts/seed-node-headers.mjs && npm ci && npm run build:app && npm start" data-i18n="copy">Copy</button></div>
+</div>
+</div>
+<div class="install-visual" data-r="">
+<img decoding="async" class="iv" src="https://olympus.7badger.com/install.svg" width="960" height="300" alt="Three install steps: download, prepare, run" loading="lazy">
+<div class="release">
+<div class="eyebrow" data-i18n="dl_direct">Direct download</div>
+<h3 data-texugo-perch=""><span id="olympus__dl-version-label">v0.1.51</span> — Audit Closure + Decision Ledger + P1-2 Odometer</h3>
+<p>Audit closure: menu-audit now counts from the deduped map (11 guide + 12 panes + 1 modal = 24) and fails on mismatch; m shortcut ignores contenteditable/modifiers; invalid oly_mode falls back to Simple; explicit win32 dir-fsync guard; busy lock fails closed for BURN confirm.</p>
+<div class="dl-line"><a target="_blank" data-texugo-perch="" class="btn gold js-dl" id="olympus__dl-main" href="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.51/OLYMPUS-0.1.51-linux-x86_64.AppImage" rel="noopener noreferrer"><span data-i18n="dl_button">Download AppImage</span> <span class="ar">↓</span></a><span class="dl-size" id="olympus__dl-size">526 MB</span></div>
+<label class="dl-pick"><span data-i18n="dl_version">Version</span><select id="olympus__dl-version"><option value="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.51/OLYMPUS-0.1.51-linux-x86_64.AppImage" data-version="0.1.51" data-asset="OLYMPUS-0.1.51-linux-x86_64.AppImage" data-size="526 MB" data-sha="559c04c0d5d725ccd4fe42e1ded2e64206f58b69d8f1a1b414b344e3e8e1135d" selected>v0.1.51 · 2026-12-14</option><option value="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.50/OLYMPUS-0.1.50-linux-x86_64.AppImage" data-version="0.1.50" data-asset="OLYMPUS-0.1.50-linux-x86_64.AppImage" data-size="526 MB" data-sha="967f78ad1effeecd0fdb0877586581f5fef8b20797d4bcfb791bc8c492ce0508">v0.1.50 · 2026-12-14</option><option value="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.49/OLYMPUS-0.1.49-linux-x86_64.AppImage" data-version="0.1.49" data-asset="OLYMPUS-0.1.49-linux-x86_64.AppImage" data-size="526 MB" data-sha="4477e2bb543aa6ca6e624bb1f794fed53e9ee1b70d68b1903406873f405d2a71">v0.1.49 · 2026-12-14</option><option value="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.48/OLYMPUS-0.1.48-linux-x86_64.AppImage" data-version="0.1.48" data-asset="OLYMPUS-0.1.48-linux-x86_64.AppImage" data-size="526 MB" data-sha="cdbaf6fe2d95a15868bc1c9b84332963a61ce732242f2b1790e95d3f38ef908a">v0.1.48 · 2026-12-14</option><option value="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.47/OLYMPUS-0.1.47-linux-x86_64.AppImage" data-version="0.1.47" data-asset="OLYMPUS-0.1.47-linux-x86_64.AppImage" data-size="533 MB" data-sha="eca0cae9967b3787464d664c1efacdf927f2c460d94ffd22fc65d6764f3601b7">v0.1.47 · 2026-12-14</option><option value="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.46/OLYMPUS-0.1.46-linux-x86_64.AppImage" data-version="0.1.46" data-asset="OLYMPUS-0.1.46-linux-x86_64.AppImage" data-size="533 MB" data-sha="53ac517b4ef55e02ab0a30e8bd1731f6cb267596adc7a05734fbf8196fb83b47">v0.1.46 · 2026-12-14</option><option value="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.45/OLYMPUS-0.1.45-linux-x86_64.AppImage" data-version="0.1.45" data-asset="OLYMPUS-0.1.45-linux-x86_64.AppImage" data-size="614 MB" data-sha="ff0b1bb1c01dcdf6dfa7ebe03c90ff6402547c05cfd82a32097a4879d81092ae">v0.1.45 · 2026-12-14</option><option value="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.44/OLYMPUS-0.1.44-linux-x86_64.AppImage" data-version="0.1.44" data-asset="OLYMPUS-0.1.44-linux-x86_64.AppImage" data-size="519 MB" data-sha="a28434ebd99d106ac7b05ab06d13ae40153276d24b002df7c177c6fa560727bf">v0.1.44 · 2026-12-14</option><option value="https://github.com/texugo7badger/OLYMPUS/releases/download/v0.1.43/OLYMPUS-0.1.43-linux-x86_64.AppImage" data-version="0.1.43" data-asset="OLYMPUS-0.1.43-linux-x86_64.AppImage" data-size="519 MB" data-sha="836d38cb1067acfe2f4b06071e441f258ba3410c409c81252188182d475ef2bf">v0.1.43 · 2026-12-14</option></select></label>
+<div class="sha"><span data-i18n="dl_sha">SHA-256</span><code id="olympus__dl-sha">559c04c0d5d725ccd4fe42e1ded2e64206f58b69d8f1a1b414b344e3e8e1135d</code><button class="copy" type="button" data-copy="559c04c0d5d725ccd4fe42e1ded2e64206f58b69d8f1a1b414b344e3e8e1135d" id="olympus__dl-copy" data-i18n="copy">Copy</button></div>
+<div class="cmd"><code id="olympus__dl-cmd">sha256sum OLYMPUS-0.1.51-linux-x86_64.AppImage</code><button class="copy" type="button" data-copy="sha256sum OLYMPUS-0.1.51-linux-x86_64.AppImage" id="olympus__dl-cmd-copy" data-i18n="copy">Copy</button></div>
+<p class="note" data-i18n="dl_note">Pinned to the tagged release. Verify the SHA-256 before running; this static page never serves the binary itself.</p>
+<div class="rl"><a target="_blank" href="https://github.com/texugo7badger/OLYMPUS/releases/tag/v0.1.51" rel="noopener noreferrer" data-i18n="rel_notes">Release notes</a><a href="/mission/" data-i18n="rel_patch">Patch notes in the guide</a><a target="_blank" href="https://github.com/texugo7badger/OLYMPUS/releases" rel="noopener noreferrer" data-i18n="dl_all">All releases</a></div>
+</div>
+</div>
+</div>
+</div></section>
+<section id="olympus__connect"><div class="wrap">
+<div class="sh" data-r=""><div><p class="eyebrow" data-i18n="auth_eyebrow">04 — connect</p><h2 data-texugo-perch="" data-i18n="auth_title">Connect a subscription.</h2></div><p data-i18n="auth_sub">Auth happens inside OpenCode, on your machine. This static page never asks for a key.</p></div>
+<div class="connect-grid">
+<div data-r="">
+<div class="auth-flow" aria-label="Auth flow"><span><b>01</b> <span data-i18n="auth_step1">Run olympus opencode</span></span><span><b>02</b> <span data-i18n="auth_step2">Connect with /connect</span></span><span><b>03</b> <span data-i18n="auth_step3">Close OpenCode</span></span><span><b>04</b> <span data-i18n="auth_step4">Open OLYMPUS</span></span></div>
+<div class="auth-tabs" role="tablist"><button type="button" class="on" role="tab" aria-selected="true" data-auth="go" data-i18n="auth_go">OpenCode Go</button><button type="button" role="tab" aria-selected="false" data-auth="zen" data-i18n="auth_zen">OpenCode Zen</button><button type="button" role="tab" aria-selected="false" data-auth="local" data-i18n="auth_local">Local</button></div>
+<div data-texugo-perch="" class="auth-panel on" id="olympus__auth-go" role="tabpanel"><h3 data-texugo-perch="" data-i18n="auth_go">OpenCode Go</h3><p data-i18n="auth_go_p">In OpenCode, run /connect and connect OpenCode Go. Close OpenCode, then open OLYMPUS.</p><div class="cmd"><code>olympus opencode</code><button class="copy" type="button" data-copy="olympus opencode" data-i18n="copy">Copy</button></div><div class="cmd"><code>/connect</code><button class="copy" type="button" data-copy="/connect" data-i18n="copy">Copy</button></div></div>
+<div data-texugo-perch="" class="auth-panel" id="olympus__auth-zen" role="tabpanel"><h3 data-texugo-perch="" data-i18n="auth_zen">OpenCode Zen</h3><p data-i18n="auth_zen_p">In OpenCode, run /connect and connect OpenCode Zen. Close OpenCode, then open OLYMPUS.</p><div class="cmd"><code>olympus opencode</code><button class="copy" type="button" data-copy="olympus opencode" data-i18n="copy">Copy</button></div><div class="cmd"><code>/connect</code><button class="copy" type="button" data-copy="/connect" data-i18n="copy">Copy</button></div></div>
+<div data-texugo-perch="" class="auth-panel" id="olympus__auth-local" role="tabpanel"><h3 data-texugo-perch="" data-i18n="auth_local">Local</h3><p data-i18n="auth_local_p">No subscription: install Ollama, LM Studio, vLLM or llama.cpp and choose Local in OLYMPUS. There is no account to connect.</p><div class="cmd"><code>olympus apply-strategy local</code><button class="copy" type="button" data-copy="olympus apply-strategy local" data-i18n="copy">Copy</button></div></div>
+</div>
+<aside class="auth-safe" data-r=""><b data-i18n="auth_safe_t">No key on this page</b><p data-i18n="auth_safe">OLYMPUS never receives or stores your provider key. OpenCode keeps it locally in ~/.local/share/opencode/auth.json; model calls go directly to the provider.</p><div class="cmd"><code>~/.local/share/opencode/auth.json</code></div></aside>
+</div>
+</div></section>
+<section id="olympus__walk"><div class="wrap">
+<div class="sh" data-r=""><div><p class="eyebrow" data-i18n="walk_eyebrow">01 — the walk</p><h2 data-texugo-perch="" data-i18n="walk_title">Intent in. Verified artifacts out.</h2></div><p data-i18n="walk_sub">A deterministic spine walks planner-sized hops. No per-hop approval; verification decides.</p></div>
+<div class="steps">
+<article data-texugo-perch="" class="card" data-r="" style="--d:.05s"><div class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3" /><circle cx="12" cy="12" r="4" /><path d="M12 18v3M3 12h3M18 12h3" /></svg></div><div class="ix">01 / CONTRACT</div><h3 data-texugo-perch="" data-i18n="walk_1t">Declare the intent</h3><p data-i18n="walk_1p">A contract, not a prompt: four questions, explicit mode, acceptance criteria and hard constraints before any code.</p></article>
+<article data-texugo-perch="" class="card" data-r="" style="--d:.12s"><div class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 10 6l4 8 6-8" /><path d="M3 21h18" /></svg></div><div class="ix">02 / SPINE</div><h3 data-texugo-perch="" data-i18n="walk_2t">The spine walks</h3><p data-i18n="walk_2p">Small hops on the right lane, artifacts on disk, one writer per surface. The walk resumes from disk, never from a narrated claim.</p></article>
+<article data-texugo-perch="" class="card" data-r="" style="--d:.19s"><div class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" /><path d="m9 12 2 2 4-4" /></svg></div><div class="ix">03 / GATES</div><h3 data-texugo-perch="" data-i18n="walk_3t">Verification decides</h3><p data-i18n="walk_3p">Deterministic gates first (~$0). Expensive judgment only on what survived them. A green gate is the only success claim.</p></article>
+</div>
+</div></section>
+<section id="olympus__brain"><div class="wrap">
+<div class="sh" data-r=""><div><p class="eyebrow" data-i18n="brain_eyebrow">the brain</p><h2 data-texugo-perch="" data-i18n="brain_title">A brain that learns — and forgets on purpose.</h2></div><p data-i18n="brain_sub">Four states, one maintenance rule: a brain without curation becomes noise. Compact Brain keeps the proven links and archives the rest.</p></div>
+<div class="brain-stage" data-state="wise" data-r="">
+<div class="brain-art" aria-hidden="true">
+<svg viewBox="0 0 480 360" role="img" aria-label="Decorative brain atlas with four states">
+<g class="brain-ring"><ellipse cx="240" cy="180" rx="150" ry="96" /><ellipse cx="240" cy="180" rx="112" ry="70" /><ellipse cx="240" cy="180" rx="66" ry="42" /></g>
+<g class="brain-core">
+<path class="brain-link" d="M240 180 208 160M240 180 272 160M240 180 240 145M240 180 240 215M240 180 205 200M240 180 275 200M208 160 240 145M272 160 240 145M208 160 205 200M272 160 275 200M205 200 240 215M275 200 240 215" />
+<circle class="n n-core" cx="240" cy="180" r="11" /><circle class="n n-core" cx="208" cy="160" r="5.5" /><circle class="n n-core" cx="272" cy="160" r="5.5" /><circle class="n n-core" cx="240" cy="145" r="4.5" /><circle class="n n-core" cx="240" cy="215" r="4.5" /><circle class="n n-core" cx="205" cy="200" r="4.5" /><circle class="n n-core" cx="275" cy="200" r="4.5" />
+</g>
+<g>
+<path class="brain-link" d="M208 160 178 150M272 160 302 150M208 160 160 185M272 160 320 185M205 200 185 225M275 200 295 225M240 145 215 120M240 145 265 120M240 215 240 248M208 160 140 168M272 160 340 168M240 180 178 150M240 180 302 150M240 180 160 185M240 180 320 185" />
+<circle class="n n-mid" cx="178" cy="150" r="4" /><circle class="n n-mid" cx="302" cy="150" r="4" /><circle class="n n-mid" cx="160" cy="185" r="4" /><circle class="n n-mid" cx="320" cy="185" r="4" /><circle class="n n-mid" cx="185" cy="225" r="4" /><circle class="n n-mid" cx="295" cy="225" r="4" /><circle class="n n-mid" cx="215" cy="120" r="3.5" /><circle class="n n-mid" cx="265" cy="120" r="3.5" /><circle class="n n-mid" cx="240" cy="248" r="3.5" /><circle class="n n-mid" cx="140" cy="168" r="3.5" /><circle class="n n-mid" cx="340" cy="168" r="3.5" />
+</g>
+<g>
+<path class="brain-link brain-extra-link" d="M178 150 118 145M302 150 362 145M160 185 105 190M320 185 375 190M185 225 150 245M295 225 330 245M215 120 195 100M265 120 285 100M240 248 250 272M240 248 220 272M302 150 390 165M178 150 90 165M185 225 165 272M295 225 315 272" />
+<circle class="n n-extra" cx="118" cy="145" r="3.5" /><circle class="n n-extra" cx="362" cy="145" r="3.5" /><circle class="n n-extra" cx="105" cy="190" r="3.5" /><circle class="n n-extra" cx="375" cy="190" r="3.5" /><circle class="n n-extra" cx="150" cy="245" r="3.5" /><circle class="n n-extra" cx="330" cy="245" r="3.5" /><circle class="n n-extra" cx="195" cy="100" r="3" /><circle class="n n-extra" cx="285" cy="100" r="3" /><circle class="n n-extra" cx="250" cy="272" r="3" /><circle class="n n-extra" cx="220" cy="272" r="3" /><circle class="n n-extra" cx="390" cy="165" r="2.5" /><circle class="n n-extra" cx="90" cy="165" r="2.5" /><circle class="n n-extra" cx="165" cy="272" r="2.5" /><circle class="n n-extra" cx="315" cy="272" r="2.5" />
+</g>
+<g class="brain-tangle"><path d="M118 145 Q240 55 362 145M105 190 Q240 320 375 190M195 100 Q60 190 150 245M285 100 Q420 190 330 245M90 165 Q240 260 390 165M165 272 Q240 120 315 272" fill="none" /></g>
+</svg>
+</div>
+<div class="brain-side">
+<div class="brain-states" role="group" aria-label="Brain states">
+<button type="button" data-brain-state="pure" aria-pressed="false" data-i18n="brain_pure">Pure</button>
+<button type="button" data-brain-state="medium" aria-pressed="false" data-i18n="brain_medium">Medium</button>
+<button type="button" data-brain-state="wise" class="on" aria-pressed="true" data-i18n="brain_wise">Wise</button>
+<button type="button" data-brain-state="addicted" aria-pressed="false" data-i18n="brain_addicted">Addicted</button>
+</div>
+<p class="brain-note" id="olympus__brain-note" data-i18n="brain_note_wise" aria-live="polite">Curated: the proven links stay, the noise is archived. This is the Compact Brain target.</p>
+<button data-texugo-perch="" type="button" class="btn sm" id="olympus__brain-compact" data-i18n="brain_compact">Compact brain</button>
+</div>
+</div>
+</div></section>
+<section id="olympus__pantheon"><div class="wrap">
+<div class="sh" data-r=""><div><p class="eyebrow" data-i18n="pan_eyebrow">02 — the pantheon</p><h2 data-texugo-perch="" data-i18n="pan_title">Ten gods, one directive.</h2></div><p data-i18n="pan_sub">Apollo plans. Atlas dispatches. The other eight own their domains — and the gates still decide.</p></div>
+<div class="pan">
+<div class="god" data-r=""><span class="m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></span><span><b>Apollo</b><small data-i18n="god_apollo">Planning &amp; architecture</small></span><span class="tag">plan</span></div>
+<div class="god" data-r=""><span class="m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-orbit" aria-hidden="true" focusable="false"><path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" /><path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" /><circle cx="12" cy="12" r="3" /><circle cx="19" cy="5" r="2" /><circle cx="5" cy="19" r="2" /></svg></span><span><b>Atlas</b><small data-i18n="god_atlas">Orchestration &amp; execution</small></span><span class="tag">dispatch</span></div>
+<div class="god" data-r=""><span class="m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-target" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg></span><span><b>Artemis</b><small data-i18n="god_artemis">Security &amp; auditing</small></span><span class="tag">defend</span></div>
+<div class="god" data-r=""><span class="m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bird" aria-hidden="true" focusable="false"><path d="M16 7h.01" /><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20" /><path d="m20 7 2 .5-2 .5" /><path d="M10 18v3" /><path d="M14 17.75V21" /><path d="M7 18a6 6 0 0 0 3.84-10.61" /></svg></span><span><b>Athena</b><small data-i18n="god_athena">Frontend &amp; design</small></span><span class="tag">design</span></div>
+<div class="god" data-r=""><span class="m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wine" aria-hidden="true" focusable="false"><path d="M8 22h8" /><path d="M7 10h10" /><path d="M12 15v7" /><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5" /></svg></span><span><b>Dionysus</b><small data-i18n="god_dionysus">QA &amp; testing</small></span><span class="tag">prove</span></div>
+<div class="god" data-r=""><span class="m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hammer" aria-hidden="true" focusable="false"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9" /><path d="m18 15 4-4" /><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" /></svg></span><span><b>Hephaestus</b><small data-i18n="god_hephaestus">Backend code</small></span><span class="tag">build</span></div>
+<div class="god" data-r=""><span class="m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-compass" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></svg></span><span><b>Hermes</b><small data-i18n="god_hermes">Integrations &amp; MCPs</small></span><span class="tag">connect</span></div>
+<div class="god" data-r=""><span class="m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flower-2" aria-hidden="true" focusable="false"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /><circle cx="12" cy="8" r="2" /><path d="M12 10v12" /><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5" /><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5" /></svg></span><span><b>Persephone</b><small data-i18n="god_persephone">Data &amp; persistence</small></span><span class="tag">store</span></div>
+<div class="god" data-r=""><span class="m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flame" aria-hidden="true" focusable="false"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></svg></span><span><b>Prometheus</b><small data-i18n="god_prometheus">DevOps &amp; CI/CD</small></span><span class="tag">ship</span></div>
+<div class="god" data-r=""><span class="m" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-bookmark lucide-book-marked" aria-hidden="true" focusable="false"><path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" /><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></svg></span><span><b>Callimachus</b><small data-i18n="god_callimachus">Vault curation</small></span><span class="tag">curate</span></div>
+</div>
+</div></section>
+<section id="olympus__receipts"><div class="wrap">
+<div class="sh" data-r=""><div><p class="eyebrow" data-i18n="rec_eyebrow">03 — the receipts</p><h2 data-texugo-perch="" data-i18n="rec_title">Numbers carry a tag.</h2></div><p data-i18n="rec_sub">Measured on the release host, not narrated. The guide carries the full ledger.</p></div>
+<div class="rc">
+<div class="kpi" data-r=""><div class="n">96/96</div><p data-i18n="rec_1">hermetic battery suites green</p><div class="t" data-i18n="rec_tag">MEASURED</div></div>
+<div class="kpi" data-r=""><div class="n">13/13</div><p data-i18n="rec_2">deterministic release gates</p><div class="t" data-i18n="rec_tag">MEASURED</div></div>
+<div class="kpi" data-r=""><div class="n">24<small>/24</small></div><p data-i18n="rec_3">menu items declare a pillar or port</p><div class="t" data-i18n="rec_tag">MEASURED</div></div>
+<div class="kpi" data-r=""><div class="n">0</div><p data-i18n="rec_4">assigned lanes outside the catalogue</p><div class="t" data-i18n="rec_tag">MEASURED</div></div>
+</div>
+</div></section>
+<section class="fin"><div class="wrap" data-r="">
+<p class="eyebrow">v0.1.51 · <span data-i18n="fin_eyebrow">the living machine</span></p>
+<h2 data-texugo-perch=""><span data-i18n="fin_title">Declare the intent.</span></h2>
+<p data-i18n="fin_body">One HTML file carries the guide, the costs, the roadmap and the community exchange. The machine is already running.</p>
+<div class="cta"><a data-texugo-perch="" class="btn gold" href="/mission/"><span data-i18n="fin_cta">Enter the mission</span> <span class="ar">→</span></a><a target="_blank" data-texugo-perch="" class="btn" href="https://github.com/texugo7badger/OLYMPUS" rel="noopener noreferrer">GitHub</a></div>
+</div></section>
+</section>
+<footer><div class="wrap ft"><span class="fbrand"><svg width="22" height="22" viewBox="0 0 128 128" aria-hidden="true"><g fill="none" stroke="var(--gold)"><ellipse cx="64" cy="64" rx="56" ry="22" stroke-width="1.6" opacity=".45" transform="rotate(-24 64 64)" /><ellipse cx="64" cy="64" rx="56" ry="22" stroke-width="1.3" opacity=".28" transform="rotate(38 64 64)" /></g><path d="M64 42 L84 88 L71 88 L64 70 L57 88 L44 88 Z" fill="var(--gold)" /></svg> OLYMPUS · olympus.7badger.com</span><span>AGPL-3.0-or-later · local-first · 60 FPS</span><span class="sup"><a target="_blank" href="https://ko-fi.com/G4H521S5GK" rel="noopener noreferrer">Ko-fi</a> · <a target="_blank" href="https://livepix.gg/texugo7badger" rel="noopener noreferrer">Livepix</a></span><span><a href="/mission/" data-i18n="foot_mission">Mission</a> · <a href="/privacy/" data-i18n="foot_privacy">Privacy</a> · <a href="/data/olympus.json" data-i18n="foot_data">Data</a> · <a target="_blank" href="https://github.com/texugo7badger/OLYMPUS" rel="noopener noreferrer">GitHub ↗</a></span><a rel="noopener noreferrer" target="_blank" href="https://texugo.7badger.com/" class="texugo-sig" aria-label="Texugo Signature" title="Texugo Signature"><svg viewBox="0 0 128 128" width="22" height="22" aria-hidden="true"><rect width="128" height="128" fill="var(--bg,#0B0D10)" /><text x="8" y="20" font-family="ui-monospace,'JetBrains Mono',Menlo,monospace" font-size="13" font-weight="600" fill="currentColor" xml:space="preserve"><tspan x="8" dy="0">    /\  /\</tspan><tspan x="8" dy="15">   (  \/  )</tspan><tspan x="8" dy="15">  .--------.</tspan><tspan x="8" dy="15">  |  o  o  |</tspan><tspan x="8" dy="15">  |__/  \__|</tspan><tspan x="8" dy="15">   /|    |\</tspan><tspan x="8" dy="15">  (_|    |_)</tspan></text></svg></a></div></footer>
+<div class="privacy" id="olympus__privacy" hidden>
+<b data-i18n="priv_title">Privacy, plainly.</b>
+<p data-i18n="priv_body">No analytics, no tracking cookies, no account. Only your language and this consent live in localStorage; the app itself is local-first and AGPL-3.0.</p>
+<div class="pa"><a href="/privacy/" data-i18n="priv_more">Read the policy</a><button type="button" id="olympus__consent" data-i18n="priv_accept">Got it</button></div>
+</div>
+
+
+
+
+
+<canvas class="texugo-canvas" data-texugo-canvas="" aria-hidden="true"></canvas>
+
+
+  </section>
+</template>
+
+<template id="map-subalchemy">
+  <section class="imm-map" data-map="subalchemy" data-depth="0" aria-label="SubAlchemy">
+    <div class="map-chrome"><span class="id">SubAlchemy</span><span class="tagline">subtitle transmutation</span><a class="open-live live" href="https://subalchemy.7badger.com/" target="_blank" rel="noopener">open live site ↗</a></div>
+    
+
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="site-header">
+  <div class="wrap nav-row">
+    <a class="brand" href="/"><svg class="badge" width="38" height="38" viewBox="0 0 120 120" role="img" aria-label="Símbolo do SubAlchemy">
+<circle cx="60" cy="60" r="55" fill="var(--surface)" stroke="url(#ringGold)" stroke-width="4" />
+<defs><lineargradient id="subalchemy__ringGold" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#F0B429" /><stop offset="1" stop-color="#FFC94D" />
+</lineargradient></defs>
+<path d="M38 70h44l-5 16a8 8 0 0 1-7.7 5.8H50.7A8 8 0 0 1 43 86z" fill="#232C4D" stroke="#F0B429" stroke-width="2.5" />
+<ellipse cx="60" cy="70" rx="23" ry="6" fill="none" stroke="#F0B429" stroke-width="2.5" />
+<path d="M52 62c-5-9 5-13 0-22m8 22c-4-7 4-11 0-18" stroke="#9AA3C7" stroke-width="3" stroke-linecap="round" fill="none" />
+<rect x="47" y="34" width="26" height="7" rx="3.5" fill="#F0B429" />
+</svg><span>Sub<em>Alchemy</em></span></a>
+    <nav aria-label="Principal">
+      <nav class="lang-switch" aria-label="Idioma da interface">
+<a class="lang-opt active" href="/?lang=pt-BR" hreflang="pt-BR" aria-current="true">PT</a>
+<a class="lang-opt" href="/en?lang=en" hreflang="en">EN</a>
+</nav>
+      <a data-texugo-perch="" class="btn btn-ghost" href="https://github.com/texugo7badger/subalchemy/releases/latest" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.5c.5.08.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.1.39-2 1.03-2.7-.1-.26-.45-1.28.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.37.2 2.39.1 2.65.64.7 1.03 1.6 1.03 2.7 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85V21c0 .27.18.57.69.48A10 10 0 0 0 12 2z" /></svg> Releases</a>
+      <a data-texugo-perch="" class="btn btn-gold" href="/configure">Configurar addon</a>
+    </nav>
+  </div>
+</header>
+<section aria-label="subalchemy" role="region">
+<section class="hero wrap" aria-labelledby="subalchemy__hero-t">
+<div class="hero-copy">
+  <p class="eyebrow">Addon para Stremio · v0.1.11</p>
+  <h1 data-texugo-perch="" id="subalchemy__hero-t">Sua central de <span class="gold-text">legendas</span> para o Stremio</h1>
+  <p class="lead">Cinco fontes, 23 idiomas e conversão para SRT em tempo real. A TV da sala entende tudo — sem formato estranho, sem legenda do episódio errado.</p>
+  <div class="cta-row">
+    <a data-texugo-perch="" class="btn btn-gold btn-lg" href="#subalchemy__instalacao"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path d="M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg> Baixar para o meu PC</a>
+    <a data-texugo-perch="" class="btn btn-outline btn-lg" href="https://github.com/texugo7badger/subalchemy" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.5c.5.08.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.1.39-2 1.03-2.7-.1-.26-.45-1.28.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.37.2 2.39.1 2.65.64.7 1.03 1.6 1.03 2.7 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85V21c0 .27.18.57.69.48A10 10 0 0 0 12 2z" /></svg> Ver no GitHub</a>
+  </div>
+  <ul class="hero-notes">
+    <li><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg> Roda no seu PC ou VPS, sem serviço em segundo plano</li>
+    <li><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg> Cabeçalhos seguros para Tizen e Android TV</li>
+    <li><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg> Rejeição dura de episódio errado</li>
+  </ul>
+</div>
+<figure data-texugo-perch="" class="cauldron-scene" aria-label="Legendas VTT, ASS, SSA, ZIP e XZ entram no caldeirão e saem como SRT limpo">
+<svg viewBox="0 0 520 300" role="img" focusable="false">
+  <defs>
+    <radialgradient id="subalchemy__cauldronGlow" cx="50%" cy="60%" r="60%">
+      <stop offset="0" stop-color="rgba(240,180,41,0.22)" /><stop offset="1" stop-color="rgba(240,180,41,0)" />
+    </radialgradient>
+    <lineargradient id="subalchemy__streamGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F0B429" /><stop offset="1" stop-color="#FFC94D" />
+    </lineargradient>
+  </defs>
+  <ellipse cx="270" cy="170" rx="200" ry="110" fill="url(#cauldronGlow)" />
+  <g class="chip"><rect x="8" y="26" width="64" height="26" rx="13" /><text x="40" y="43">VTT</text></g>
+  <g class="chip"><rect x="8" y="70" width="64" height="26" rx="13" /><text x="40" y="87">ASS</text></g>
+  <g class="chip"><rect x="8" y="114" width="64" height="26" rx="13" /><text x="40" y="131">SSA</text></g>
+  <g class="chip"><rect x="8" y="158" width="64" height="26" rx="13" /><text x="40" y="175">ZIP</text></g>
+  <g class="chip"><rect x="8" y="202" width="64" height="26" rx="13" /><text x="40" y="219">XZ</text></g>
+  <g class="flow">
+    <path class="draw" d="M78 40 C 150 40 160 96 232 128" pathLength="1" />
+    <path class="draw" d="M78 83 C 150 83 160 108 232 136" pathLength="1" />
+    <path class="draw" d="M78 127 C 150 127 160 122 232 146" pathLength="1" />
+    <path class="draw" d="M78 171 C 150 171 170 140 232 156" pathLength="1" />
+    <path class="draw" d="M78 215 C 150 215 180 158 232 166" pathLength="1" />
+  </g>
+  <g class="cauldron">
+    <path d="M262 132h96c2 0 4 2 3 4l-9 66a16 16 0 0 1-16 14h-52a16 16 0 0 1-16-14l-9-66c-1-2 1-4 3-4z" fill="#131A33" stroke="#F0B429" stroke-width="3" />
+    <ellipse cx="310" cy="132" rx="48" ry="10" fill="none" stroke="url(#streamGold)" stroke-width="3" />
+    <path class="smoke" d="M296 118c-8-16 8-22 0-40" pathLength="1" />
+    <path class="smoke" d="M322 120c-7-13 7-19 0-34" pathLength="1" />
+  </g>
+  <path class="draw out" d="M370 138 H 452" pathLength="1" />
+  <g class="chip gold"><rect x="452" y="124" width="62" height="28" rx="14" /><text x="483" y="142">SRT</text></g>
+</svg>
+</figure>
+</section>
+
+<section class="section wrap" aria-labelledby="subalchemy__problem-t">
+<h2 data-texugo-perch="" id="subalchemy__problem-t">O problema</h2>
+<p class="lead muted">Baixar a legenda é fácil. Fazer a TV da sala abrir essa legenda é que é difícil.</p>
+<div class="grid-3"><article data-texugo-perch="" class="card"><h3 data-texugo-perch="">Tizen e Android TV só aceitam SRT</h3><p>Formatos modernos como VTT, ASS e SSA chegam travados no player da TV. O SubAlchemy converte tudo para SRT limpo antes de servir.</p></article><article data-texugo-perch="" class="card"><h3 data-texugo-perch="">Legendas compactadas e com encoding torto</h3><p>ZIP, XZ e GZ são abertos na hora; ISO-8859-1, CP1251 e afins são detectados e convertidos para UTF-8.</p></article><article data-texugo-perch="" class="card"><h3 data-texugo-perch="">Episódio errado na hora de assistir</h3><p>A pontuação de correspondência domina a temporada e o episódio, penaliza SDH e rejeita de vez candidatos fora da janela de tempo.</p></article></div>
+</section>
+
+<section class="section wrap" aria-labelledby="subalchemy__how-t">
+<h2 data-texugo-perch="" id="subalchemy__how-t">Como funciona</h2>
+<ol class="steps"><li data-texugo-perch="" class="card step"><span class="step-n">1</span><h3 data-texugo-perch="">Instale no seu PC</h3><p>Um binário único para Windows, Linux ou macOS. Roda em primeiro plano e serve a rede local — nada de bandeja ou daemon.</p></li><li data-texugo-perch="" class="card step"><span class="step-n">2</span><h3 data-texugo-perch="">Configure os idiomas</h3><p>Na página /configure, escolha até 3 idiomas por prioridade e, se quiser, adicione chaves de API das fontes.</p></li><li data-texugo-perch="" class="card step"><span class="step-n">3</span><h3 data-texugo-perch="">Instale no Stremio</h3><p>Escaneie o QR code ou toque em “Instalar no Stremio”. O addon já entra configurado na sua conta.</p></li></ol>
+</section>
+
+<section class="section wrap" aria-labelledby="subalchemy__fonts-t">
+<h2 data-texugo-perch="" id="subalchemy__fonts-t">Cinco fontes, uma resposta por idioma</h2>
+<p class="muted">Cada busca consulta todas as fontes em paralelo e devolve o melhor resultado <em>por idioma pedido</em> — até 3 idiomas por vez.</p>
+<div class="grid-5"><article data-texugo-perch="" class="card provider"><h3 data-texugo-perch="">OpenSubtitles</h3><p>A maior base aberta; opcional com chave da API.</p></article><article data-texugo-perch="" class="card provider"><h3 data-texugo-perch="">AnimeTosho</h3><p>Fan legends para anime, sem chave.</p></article><article data-texugo-perch="" class="card provider"><h3 data-texugo-perch="">SubDL</h3><p>Grande acervo multilíngue; chave opcional.</p></article><article data-texugo-perch="" class="card provider"><h3 data-texugo-perch="">SubSource</h3><p>Comunidade ativa; chave opcional.</p></article><article data-texugo-perch="" class="card provider"><h3 data-texugo-perch="">Wyzie</h3><p>Busca rápida e leve; chave opcional.</p></article></div>
+</section>
+
+<section class="section wrap narrow" aria-labelledby="subalchemy__langs-t">
+<h2 data-texugo-perch="" id="subalchemy__langs-t">23 idiomas, com as variações que importam</h2>
+<p class="muted">Português do Brasil, português de Portugal e português neutro são tratados como alvos distintos — nunca colapsados num só código.</p>
+<div class="lang-cloud"><span class="lang-chip">Português (Brasil)</span><span class="lang-chip">Português (Portugal)</span><span class="lang-chip">Português</span><span class="lang-chip">Inglês</span><span class="lang-chip">Espanhol</span><span class="lang-chip">Francês</span><span class="lang-chip">Alemão</span><span class="lang-chip">Italiano</span><span class="lang-chip">Japonês</span><span class="lang-chip">Chinês (simplificado)</span><span class="lang-chip">Chinês (tradicional)</span><span class="lang-chip">Russo</span><span class="lang-chip">Árabe</span><span class="lang-chip">Hindi</span><span class="lang-chip">Coreano</span><span class="lang-chip">Sérvio</span><span class="lang-chip">Croata</span><span class="lang-chip">Bósnio</span><span class="lang-chip">Esloveno</span><span class="lang-chip">Búlgaro</span><span class="lang-chip">Grego</span><span class="lang-chip">Turco</span><span class="lang-chip">Polonês</span></div>
+</section>
+
+<section class="section wrap narrow" id="subalchemy__instalacao" aria-labelledby="subalchemy__inst-t">
+<h2 data-texugo-perch="" id="subalchemy__inst-t">Instalação em 3 abas</h2>
+<p class="muted">Baixe o binário da versão 0.1.11 e execute na pasta que preferir. Não há instalador: é um arquivo só.</p>
+<div class="tabs" data-tabs="">
+  <div class="tab-list" role="tablist" aria-label="Sistemas operacionais">
+    <button role="tab" id="subalchemy__tab-win" aria-selected="true" aria-controls="pane-win" type="button">Windows</button>
+    <button role="tab" id="subalchemy__tab-linux" aria-selected="false" aria-controls="pane-linux" type="button" tabindex="-1">Linux</button>
+    <button role="tab" id="subalchemy__tab-macos" aria-selected="false" aria-controls="pane-macos" type="button" tabindex="-1">macOS</button>
+  </div>
+  <div role="tabpanel" id="subalchemy__pane-win" aria-labelledby="subalchemy__tab-win">
+    <p>Abra o PowerShell e baixe o executável e os checksums:</p>
+    <pre data-copyable=""><code>curl.exe -fLO https://github.com/texugo7badger/subalchemy/releases/latest/download/subalchemy-windows-x64.exe
+curl.exe -fLO https://github.com/texugo7badger/subalchemy/releases/latest/download/checksums.txt</code></pre>
+    <p class="muted">Confira o SHA-256 antes de executar:</p>
+    <pre data-copyable=""><code>$h = (Get-FileHash .\subalchemy-windows-x64.exe -Algorithm SHA256).Hash.ToLower()
+if (-not (Select-String -Path .\checksums.txt -Pattern "^$h  subalchemy-windows-x64.exe$" -Quiet)) { throw "SHA-256 mismatch" }</code></pre>
+    <p>Depois execute <code>subalchemy-windows-x64.exe</code> — o servidor sobe em <code>http://localhost:7777</code>.</p>
+  </div>
+  <div role="tabpanel" id="subalchemy__pane-linux" aria-labelledby="subalchemy__tab-linux" hidden>
+    <pre data-copyable=""><code>curl -fL https://github.com/texugo7badger/subalchemy/releases/latest/download/subalchemy-linux-x64 -o subalchemy
+curl -fL https://github.com/texugo7badger/subalchemy/releases/latest/download/checksums.txt -o checksums.txt</code></pre>
+    <p class="muted">Confira o SHA-256 antes de executar:</p>
+    <pre data-copyable=""><code>grep ' subalchemy-linux-x64$' checksums.txt | sha256sum -c -
+chmod +x subalchemy &amp;&amp; ./subalchemy</code></pre>
+    <p>Para Raspberry Pi ou arm64, troque <code>subalchemy-linux-x64</code> por <code>subalchemy-linux-arm64</code>.</p>
+  </div>
+  <div role="tabpanel" id="subalchemy__pane-macos" aria-labelledby="subalchemy__tab-macos" hidden>
+    <pre data-copyable=""><code>curl -fL https://github.com/texugo7badger/subalchemy/releases/latest/download/subalchemy-darwin-arm64 -o subalchemy
+curl -fL https://github.com/texugo7badger/subalchemy/releases/latest/download/checksums.txt -o checksums.txt</code></pre>
+    <p class="muted">Confira o SHA-256 antes de executar:</p>
+    <pre data-copyable=""><code>grep ' subalchemy-darwin-arm64$' checksums.txt | shasum -a 256 -c -
+chmod +x subalchemy &amp;&amp; ./subalchemy</code></pre>
+    <p>Em Macs Intel, use <code>subalchemy-darwin-x64</code>.</p>
+  </div>
+</div>
+</section>
+
+<section class="section wrap narrow" aria-labelledby="subalchemy__vps-t">
+<h2 data-texugo-perch="" id="subalchemy__vps-t">Ou deixe num VPS</h2>
+<p class="muted">Para nunca depender do PC ligado, construa a imagem Docker direto do repositório:</p>
+<pre data-copyable=""><code>git clone --depth 1 https://github.com/texugo7badger/subalchemy.git
+cd subalchemy &amp;&amp; docker build -t subalchemy .
+docker run -d --name subalchemy -p 7777:7777 -v subalchemy:/data subalchemy</code></pre>
+<p class="muted">A imagem é construída localmente do código-fonte (sem tag móvel :latest). O manifesto usa o domínio do VPS em vez do IP da rede local.</p>
+</section>
+
+<section class="section wrap narrow cta-final" aria-labelledby="subalchemy__cta2-t">
+<h2 data-texugo-perch="" id="subalchemy__cta2-t">Pronto para transformar suas legendas?</h2>
+<p class="lead muted">Configure os idiomas, escaneie o QR e assista.</p>
+<div class="cta-row center">
+  <a data-texugo-perch="" class="btn btn-gold btn-lg" href="/configure">Configurar agora</a>
+  <a data-texugo-perch="" class="btn btn-outline btn-lg" href="https://github.com/texugo7badger/subalchemy" target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.5c.5.08.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.1.39-2 1.03-2.7-.1-.26-.45-1.28.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.37.2 2.39.1 2.65.64.7 1.03 1.6 1.03 2.7 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85V21c0 .27.18.57.69.48A10 10 0 0 0 12 2z" /></svg> Código-fonte</a>
+</div>
+</section>
+
+<section class="section wrap narrow" aria-labelledby="subalchemy__faq-t">
+<h2 data-texugo-perch="" id="subalchemy__faq-t">Perguntas frequentes</h2>
+<div class="faq-list"><details class="faq" open><summary>Preciso de chave de API?</summary><p>Não para começar: AnimeTosho, SubDL, SubSource e Wyzie funcionam sem chave (com limites). A chave do OpenSubtitles é opcional e amplia o acervo.</p></details><details class="faq"><summary>Funciona na TV Samsung (Tizen)?</summary><p>Sim. O servidor entrega o SRT com cabeçalhos e nomes de arquivo que os players de Tizen e Android TV aceitam, evitando “legenda não suportada”.</p></details><details class="faq"><summary>Os dados passam por terceiros?</summary><p>As buscas vão direto do seu servidor para as fontes de legendas. Chaves de API ficam no seu disco, criptografadas na URL de instalação, e nunca aparecem em logs.</p></details><details class="faq"><summary>Precisa de internet o tempo todo?</summary><p>Sim, para buscar legendas novas. As respostas ficam em cache por 12 horas, então replays imediatos não repetem a busca.</p></details><details class="faq"><summary>Roda em qual sistema?</summary><p>Windows (x64), Linux (x64 e arm64) e macOS (x64 e arm64). Para VPS, há imagem Docker pronta.</p></details></div>
+</section>
+</section>
+
+<footer class="site-footer">
+<div class="wrap footer-row">
+  <p>SubAlchemy v0.1.11 · feito por <a href="https://github.com/texugo7badger" target="_blank" rel="noopener noreferrer">texugo7badger</a></p>
+  <p class="footer-links">
+    <a href="https://github.com/texugo7badger/subalchemy" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href="https://ko-fi.com/texugo7badger" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+    <a href="https://livepix.gg/texugo7badger" target="_blank" rel="noopener noreferrer">Livepix</a>
+    <a href="/.well-known/security.txt">security.txt</a>
+  </p>
+</div>
+</footer>
+<canvas class="texugo-canvas" data-texugo-canvas="" aria-hidden="true"></canvas>
+
+
+
+<div class="texugo-sig-wrap">
+<a rel="noopener noreferrer" target="_blank" href="https://texugo.7badger.com/" class="texugo-sig" aria-label="Texugo Signature" title="Texugo Signature">
+<svg viewBox="0 0 128 128" width="22" height="22" aria-hidden="true"><rect width="128" height="128" fill="#05060F" /><text x="8" y="20" font-family="ui-monospace,'JetBrains Mono',Menlo,monospace" font-size="13" font-weight="600" fill="currentColor" xml:space="preserve"><tspan x="8" dy="0">    /  /</tspan><tspan x="8" dy="15">   (  /  )</tspan><tspan x="8" dy="15">  .--------.</tspan><tspan x="8" dy="15">  |  o  o  |</tspan><tspan x="8" dy="15">  |__/  __|</tspan><tspan x="8" dy="15">   /|    |</tspan><tspan x="8" dy="15">  (_|    |_)</tspan></text></svg>
+</a>
+</div>
+<style>.texugo-sig-wrap{padding:16px 0;text-align:right;margin-right:14px}.texugo-sig{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#05060F;color:#E8B45A;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.35);transition:transform .2s ease,border-color .2s ease}.texugo-sig:hover{transform:translateY(-2px);border-color:#E8B45A}</style>
+
+  </section>
+</template></template>
+<script>(()=>{function Ft(B,n=document){let ae=n.querySelector(B);if(!ae)throw new Error(`texugo: elemento n\xE3o encontrado: ${B}`);return ae}function ft(B,n=document){return Array.from(n.querySelectorAll(B))}function Rt(){let B=Ft("[data-texugo-canvas]"),n=B.getContext("2d");if(!n)return;let ae={idle:`    /\\  /\\
+   (  \\/  )
+  .--------.
+  |  o  o  |
+  |__/  \\__|
+   /|    |\\
+  (_|    |_)`,blink:`    /\\  /\\
+   (  \\/  )
+  .--------.
+  |  -  -  |
+  |__/  \\__|
+   /|    |\\
+  (_|    |_)`,runA:`    /\\  /\\
+   (  \\/  )__
+  .--------.  \\
+  |  >  >  |   |
+  |__/  \\__|  /
+   /|    |\\ /
+  //      \\\\`,runB:`    /\\  /\\
+   (  \\/  )__
+  .--------.  \\
+  |  >  >  |   |
+  |__/  \\__|  /
+   \\\\    //
+   /|    |\\`,jump:`    /\\  /\\
+   (  \\/  )__
+  .--------.  \\
+  |  ^  ^  |   |
+  |__/  \\__|  /
+    \\    /`,fall:`    /\\  /\\
+   (  \\/  )__
+  .--------.  \\
+  |  o  o  |   |
+  |__/  \\__|  /
+   /|    |\\
+  //      \\\\`,land:`    /\\  /\\
+   (  \\/  )
+  .--------.
+  |  >  <  |
+  |__/  \\__|
+   /|    |\\
+  (_|    |_)`,flee:`    /\\  /\\
+   (  \\/  )
+  .--------.
+  |  O  O  |
+  |__/  \\__|
+   /|    |\\
+  (_|    |_)`,lookL:`    /\\  /\\
+   (  \\/  )
+  .--------.
+  | o   o  |
+  |__/  \\__|
+   /|    |\\
+  (_|    |_)`,lookR:`    /\\  /\\
+   (  \\/  )
+  .--------.
+  |  o   o |
+  |__/  \\__|
+   /|    |\\
+  (_|    |_)`,idle2:`    /\\  /\\
+   (  \\/  )
+  .--------.
+  |  o  o  |
+  |__/  \\__|
+   /|    |\\
+   (_|  |_)`,sleep:`    /\\  /\\
+   (  \\/  )
+  .--------.
+  |  -  -  |
+  |__/  \\__|
+   \\______/`,giveup:`    /\\  /\\
+   (  \\/  )
+  .--------.
+  |  x  x  |
+  |__/  \\__|
+   /|    |\\
+  (_|    |_)`},he={};for(let e of Object.keys(ae))he[e]=ae[e].split(`
+`);let Be=[{name:"Cl\xE1ssico",rpg:"Aprendiz",dark:"#E8B45A",darkBack:"#7A4A12",light:"#3A1B6B",lightBack:"#9B7BE0",eye:"o",mark:"",speed:1,flip:.8,move:"hop",dodge:"web"},{name:"Ninja",rpg:"Ladino",dark:"#FF6B5E",darkBack:"#7A1F1A",light:"#8B1E3F",lightBack:"#D66B8E",eye:">",mark:"=~=~=",speed:1.3,flip:1,move:"hop",dodge:"web"},{name:"\xD3culos",rpg:"Mago",dark:"#6FD0FF",darkBack:"#1F4E6B",light:"#1F5FBF",lightBack:"#7FA8E8",eye:"@",mark:" /^\\ ",speed:1,flip:0,move:"teleport",dodge:"teleport"},{name:"Chefe",rpg:"Rei",dark:"#FFD166",darkBack:"#7A5A12",light:"#6B4A00",lightBack:"#B8973F",eye:"o",mark:"\\/^\\/",speed:.82,flip:.25,move:"heavy",dodge:"stubborn"},{name:"Estrela",rpg:"Bardo",dark:"#C792EA",darkBack:"#4B2A6B",light:"#5B2A86",lightBack:"#A27BD6",eye:"*",mark:"  *  ",speed:1.05,flip:1,move:"spin",dodge:"web"},{name:"Fa\xEDsca",rpg:"Assassino",dark:"#7CF5C4",darkBack:"#1F5E4A",light:"#0F766E",lightBack:"#5FB8AE",eye:"^",mark:" /!\\ ",speed:1.45,flip:.5,move:"zig",dodge:"double"},{name:"Fofo",rpg:"Alde\xE3o",dark:"#FF9AC1",darkBack:"#7A2A4A",light:"#9D174D",lightBack:"#DE7BA3",eye:"u",mark:" <3  ",speed:.72,flip:0,move:"lazy",dodge:"giveup"}],ht=["o","@","*","^",">","u","x","~","0","+"],pt=["","=~=~="," /^\\ ","\\/^\\/","  *  "," /!\\ "," <3  "," /\\_/\\ "," ____ ","  ___ "," (o) ","  __  "," \\__/ ","  ^  "],bt=[["Mago","Capuz","teleport","teleport"],["Ninja","Ladino","hop","web"],["Rei","Coroa","heavy","stubborn"],["Bardo","Estrela","spin","web"],["Feiticeiro","Cajado","teleport","web"],["Assassino","Fa\xEDsca","zig","double"],["Alde\xE3o","Fofo","lazy","giveup"],["Cavaleiro","Elmo","heavy","stubborn"],["Poeta","Boina","spin","web"],["Ferreiro","Bigorna","heavy","web"],["Curioso","Bon\xE9","hop","teleport"],["Malandro","\xD3culos","zig","giveup"],["Guardi\xE3o","Escudo","hop","stubborn"],["Viajante","Mochila","hop","web"]],yt=e=>{let t=e>>>0||1;return()=>(t=t*1664525+1013904223>>>0)/4294967296},E=Be[0],We=e=>{if(e<Be.length)return Be[e];let t=yt(e*2654435761),r=c=>c[Math.floor(t()*c.length)],l=r(bt);return{name:l[1],rpg:l[0],dark:"#E8B45A",darkBack:"#7A4A12",light:"#3A1B6B",lightBack:"#9B7BE0",eye:r(ht),mark:r(pt),speed:.8+t()*.45,flip:.25+t()*.7,move:l[2],dodge:l[3]}},wt=()=>{let e=E.move;return e==="lazy"?T(1500,2600):e==="zig"?T(170,420):e==="heavy"?T(750,1350):T(380,900)},Se=parseInt(B.dataset.texugoVariant??"",10),Ee=!Number.isNaN(Se)&&Se>=0,Ke=(B.dataset.texugoVariants??"").split(",").map(e=>parseInt(e,10)).filter(e=>!Number.isNaN(e)&&e>=0&&e<=999999).slice(0,7),oe=Ee?[Math.max(0,Se)]:Ke.length?Ke:[0,1,2,3,4,5,6],xt=!Ee&&oe.length>1,Xe=Math.max(0,Math.min(.95,parseFloat(B.dataset.texugoAppear??"0")||0)),Je=0,L=oe[0];E=We(L);let Te=Ee?Xe<=0:!0,le=[],ie=[],Fe=[],Re=matchMedia("(prefers-reduced-motion: reduce)").matches,vt={version:"1.1.0",reduced:Re,addLayer:(e,t="over")=>{let r=t==="under"?le:ie;return r.push(e),()=>{let l=r.indexOf(e);l>=0&&r.splice(l,1)}},setThemeVars:e=>{let t=document.documentElement.style;for(let[r,l]of Object.entries(e))l==null?t.removeProperty(r):t.setProperty(r,l)},onFrameOnce:e=>{Fe.push(e)},refreshPerches:()=>{},setVariant:e=>{},setLight:(e,t)=>{},clearLight:()=>{},jump:e=>{},nudge:e=>{},state:()=>({}),dust:(e,t,r,l)=>{}};window.texugo=vt;let h=(e,t,r)=>Math.max(t,Math.min(r,e)),T=(e,t)=>e+Math.random()*(t-e),Qe=15,se=1,m=0,M=0,P=11.5,D=7,F=12,z="#E8B45A",U="#7A4A12",Ze="rgba(0,0,0,.5)",we="#FFB020",et="rgba(5,6,10,0.5)",pe=he,_t=()=>{let e=document.documentElement.dataset.theme;if(e==="light"||e==="paper"||e==="bloom"||e==="mint")return!0;try{let r=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim().match(/#([0-9a-f]{3,8})/i);if(!r)return!1;let l=r[1];if(l.length===3&&(l=l.split("").map(g=>g+g).join("")),l.length<6)return!1;let c=parseInt(l.slice(0,2),16)/255,y=parseInt(l.slice(2,4),16)/255,C=parseInt(l.slice(4,6),16)/255;return .2126*c+.7152*y+.0722*C>.5}catch{return!1}},Mt=e=>{let t=e.trim().match(/#([0-9a-f]{3,8})/i);if(!t)return null;let r=t[1];return r.length===3&&(r=r.split("").map(l=>l+l).join("")),r.length<6?null:[parseInt(r.slice(0,2),16),parseInt(r.slice(2,4),16),parseInt(r.slice(4,6),16)]},At=(e,t)=>{let r=Math.round(e[0]*t),l=Math.round(e[1]*t),c=Math.round(e[2]*t);return`#${r.toString(16).padStart(2,"0")}${l.toString(16).padStart(2,"0")}${c.toString(16).padStart(2,"0")}`},kt=(e,t)=>{let r=Math.round(e[0]+(255-e[0])*t),l=Math.round(e[1]+(255-e[1])*t),c=Math.round(e[2]+(255-e[2])*t);return`#${r.toString(16).padStart(2,"0")}${l.toString(16).padStart(2,"0")}${c.toString(16).padStart(2,"0")}`},Ce=()=>{let e=_t(),t=getComputedStyle(document.documentElement),r=t.getPropertyValue("--canvas-glow").trim()||t.getPropertyValue("--gold").trim()||t.getPropertyValue("--accent").trim()||t.getPropertyValue("--accent-strong").trim()||t.getPropertyValue("--primary").trim(),l=Mt(r);l?(z=`#${l.map(c=>c.toString(16).padStart(2,"0")).join("")}`,U=e?kt(l,.35):At(l,.45)):(z=e?"#3A1B6B":"#E8B45A",U=e?"#9B7BE0":"#7A4A12"),we=z,Ze=e?"rgba(40,25,70,.28)":"rgba(0,0,0,.5)",et=e?"rgba(247,243,234,0.6)":"rgba(5,6,10,0.5)"},Le=e=>{L=Math.max(0,e),E=We(L);let t=E,r={};for(let l of Object.keys(he)){let c=he[l].map(y=>y.replace(/o/g,t.eye));t.mark&&(c=["  "+t.mark+"  ",...c]),r[l]=c}pe=r,Ce()};Le(L),Ce();let Pe=()=>{requestAnimationFrame(()=>Ce())};new MutationObserver(Pe).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme","class","style"]}),window.addEventListener("storage",e=>{(!e.key||e.key==="oly_theme"||e.key==="7badger-theme")&&Pe()}),document.addEventListener("visibilitychange",()=>{document.hidden||Pe()});let ce=(e,t)=>`${e} ${t}px "JetBrains Mono", ui-monospace, Menlo, monospace`;se=Math.min(window.devicePixelRatio||1,1.5),m=window.innerWidth,M=window.innerHeight,B.width=Math.round(m*se),B.height=Math.round(M*se),n.setTransform(se,0,0,se,0,0),n.direction="ltr",P=m<640?9.5:11.5,n.font=ce(700,P),n.direction="ltr",D=n.measureText("M").width||P*.62,F=P*1.04;let Y=()=>M-(m<640?12:20),Z=()=>m-Math.min(150,m*.24),Ve=(e,t,r,l,c)=>{let y=pe[e]??pe.idle,C=c.scale??1,g=(c.sx??1)*C,$=(c.sy??1)*C;n.save(),n.translate(t,r),c.angle&&n.rotate(c.angle),n.scale(l*g,$),n.font=ce(700,P),n.direction="ltr",n.textAlign="left",n.textBaseline="alphabetic";let J=-(Qe*D)/2;for(let H=0;H<2;H+=1){let ke=H===0?D*.34:0;n.fillStyle=H===0?U:z,n.globalAlpha=(c.alpha??1)*(H===0?.6:1);for(let re=0;re<y.length;re+=1)n.fillText(y[re],J+ke,-((y.length-1-re)*F)-F*.15+ke)}n.restore()},tt=(e,t,r,l)=>{let c=h(r/(m<640?280:360),0,1);n.save(),n.globalAlpha=(1-c*.72)*l,n.fillStyle=Ze,n.beginPath(),n.ellipse(e,t+3,Qe*D*.42*(1-c*.45),6.5*(1-c*.4),0,0,6.2832),n.fill(),n.restore()};if(Re){let e=()=>{n.clearRect(0,0,m,M);let t=Z(),r=Y(),l={ctx:n,now:performance.now(),dt:0,t:performance.now()/1e3,W:m,H:M,FS:P,CW:D,LH:F,G:2300,x:t,y:r,vx:0,vy:0,grounded:!0,state:"idle",pose:"idle",variant:L,colMain:z,colBack:U};for(let c of le)c(l);n.globalAlpha=1,tt(t,r,0,1),Ve("idle",t,r,1,{});for(let c of ie)c(l);n.globalAlpha=1};e(),window.addEventListener("resize",e,{passive:!0});return}let ue=[],S=(e,t,r,l)=>{let c=Math.min(e,6);for(let y=0;y<c;y+=1){let C=["*",".","'","`","\xB7","+"][Math.floor(Math.random()*6)];ue.push({x:t+T(-18,18),y:r-T(0,4),vx:T(-1,1)*l,vy:-T(.25,1)*l*.7,life:0,max:T(.35,.72),ch:C})}},be=2300,nt="main h1, main h2, main h3, main p, main li, main blockquote, main figure, main svg, main .hero-glyph, main .btn, main .hero-link, main details, .agent-launch, main [class*='card'], main [class*='panel'], main [class*='cover'], .site-footer, [data-texugo-perch]",rt=ft(nt),W=e=>({el:null,x:h(e,60,m-60),y:Y()}),Bt=e=>{let t=e.getBoundingClientRect();return t.width<40||t.height<=0||t.top<88||t.top>M-122?null:{x:h(t.left+t.width/2,t.left+22,t.right-22),y:t.top+1}},o=Z(),i=Y(),x=0,b=0,f=!0,_=1,p=W(Z()),u=null,d="ground",ye=0,q=null,je=0,ze=0,I=performance.now()+420,He=0,Ie=0,xe=window.scrollY,de=0,Ne=0,Oe=0,ve=!1,A=null,_e=(e,t)=>{let r=null;for(let c of rt){if(c===p.el)continue;let y=Bt(c);if(!y)continue;let C=Math.abs(y.x-o),g=y.y-i,$=C+Math.abs(g)*1.1+Math.abs(y.y-M*.46);if(t!==void 0&&($=C*.55+Math.abs(y.y-t)),e!==null&&($=-Math.abs(y.x-e)*2.2+Math.abs(y.y-M*.5)*.4),C<70&&Math.abs(g)<50&&($+=240),e===null&&R>-9e3){let J=Math.hypot(y.x-R,y.y-64-te),H=st()+22;J<H&&($+=(H-J)*7)}(!r||$<r.score)&&(r={el:c,x:y.x,y:y.y,score:$})}if(r)return{el:r.el,x:r.x,y:r.y};let l=e!==null?o>=e?m-110:110:o>m/2?m*.22:m*.78;return W(l)},K=1,V=0,at=0,ot=0,me=0,fe=0,G=performance.now(),lt=0,N=-1e4,ee=-1e4,it=-1e9,R=-1e4,te=-1e4,st=()=>m<640?142:182,ct=!1;try{ct=sessionStorage.getItem("7badger-texugo-intro")==="1"}catch{}let ut=B.dataset.texugoIntro,w=ut==="off"?!1:ut==="force"?!0:!ct;if(w)try{sessionStorage.setItem("7badger-texugo-intro","1")}catch{}let $e=0,O=0,De=0,Ye=!1,ge=!1;w&&(o=m/2,i=-140,_=1,f=!1,x=0,b=0);let ne=0,Me=!0,qe=performance.now(),X=(e,t)=>{B.dataset[e]!==t&&(B.dataset[e]=t)},Ae=e=>{if(!Me){ne=0;return}let t=Math.min(.033,Math.max(.001,(e-qe)/1e3));if(qe=e,!Te){n.clearRect(0,0,m,M),ne=requestAnimationFrame(Ae);return}let r=Y(),l=e/1e3;N>-9e3&&(R<-9e3&&(R=N,te=ee),R+=(N-R)*.28,te+=(ee-te)*.28);let c=0,y=0,C=0;if(w){$e||($e=e);let s=(e-$e)/1e3;if(C=h(s/.5,0,1),y=h((s-.05)/.55,0,1),O===0)s>=.58&&(O=1,o=m/2,i=-150,b=0,x=0,f=!1,_=1);else if(O===1){if(b+=be*t,i+=b*t,i>=r){let a=Math.abs(b);i=r,b=0,f=!0,O=2,De=s,V+=h(a*.0015,.35,2.2),me=e+170,S(Math.min(10,3+Math.floor(a/200)),o,r,Math.min(130,a/8))}}else{let a=s-De;a<.3?_=-1:a<.6&&(_=1),a>.95&&!Ye&&(Ye=!0,b=-470,f=!1,V-=1.8,S(4,o,r,70)),Ye&&!f&&!ge&&(b+=be*t,i+=b*t,i>=r&&(i=r,b=0,f=!0,V+=1.2,me=e+150,S(3,o,r,70))),a>1.4&&f&&!ge&&(ge=!0,_=1,S(5,o,r,85)),ge&&(o=Math.min(Z(),o+680*t),x=0,b=0,i=r,f=!0,(o>=Z()-.5||a>2.3)&&(w=!1,o=Z(),p=W(o),p.y=r,u=null,d="ground",I=e+500,G=e))}c=O>=2?1-h((s-De-1.3)/.65,0,1):1}else{if(f&&d==="ground"){let s=!0;if(p.el){let a=p.el.getBoundingClientRect();p.y=a.top+1,i=p.y,o=h(o,a.left+18,a.right-18),s=a.top>=78&&a.top<=M-108}else p.y=r,i=r;if(s||(I=0),!p.el&&d==="ground"&&!u&&(I=Math.min(I,e+250)),!u&&e>I)if(E.move==="lazy"&&T(0,1)<.4)I=e+T(700,1400);else{let a=He>22?h(i+(Ie>0?-150:150),M*.2,M*.72):void 0;u=_e(null,a),_=u.x>=o?1:-1,d="dash",ze=e+h(Math.abs(u.x-o)*.3,60,150),He=0,Ie=0}}if(d!=="web"&&d!=="blink"&&e-it>680&&R>-9e3&&e>je){let s=i-pe.idle.length*F/2;if(Math.hypot(R-o,te-s)<st()){let a=E;if(a.dodge==="web"||f){it=e,G=e;let v=o>=R?1:-1;if(a.dodge==="giveup"){if(je=e+2400,fe=e+350,u=null,A=null,x=0,b=0,d="ground",f=!0,p.el){let k=p.el.getBoundingClientRect();p.y=k.top+1,i=p.y}else p=W(o),i=Y();S(4,o,i,52)}else if(a.dodge==="teleport")u=_e(R),_=u.x>=o?1:-1,d="blink",ye=e,q=u,u=null,f=!1,x=0,b=0,S(4,o,i,60),fe=e+380;else if(a.dodge==="web"){let k=Math.max(46,i-T(180,240)),j=h(o+v*T(110,210),60,m-60),Q=o,mt=i-38;A={ax:j,ay:k,a0:Math.atan2(mt-k,Q-j),R:Math.hypot(Q-j,mt-k),dir:v,t0:e},d="web",f=!1,u=null,fe=e+700,_=v,V-=1.2,S(3,o,i,60)}else{if(u=_e(R),_=u.x>=o?1:-1,p.el){let k=p.el.getBoundingClientRect();o=h(o,k.left+18,k.right-18)}d="dash",ze=e+24,fe=e+380,S(4,o,i,70)}}}}if(d==="blink"&&q){let s=h((e-ye)/260,0,1);if(s>=.5&&(o=q.x,i=q.y),s>=1){if(q.el){let a=q.el.getBoundingClientRect();o=h(o,a.left+18,a.right-18),p={el:q.el,x:o,y:a.top+1},i=p.y}else p=W(o),i=Y();q=null,f=!0,d="ground",V+=1.5,me=e+130,S(7,o,i,76),I=Number.MAX_SAFE_INTEGER}}else if(A&&d==="web"){let s=h((e-A.t0)/680,0,1),a=A.a0+A.dir*2.05*s,v=h(A.ax+Math.cos(a)*A.R,50,m-50),k=A.ay+Math.sin(a)*A.R+38;if(x=(v-o)/Math.max(t,.001),b=(k-i)/Math.max(t,.001),o=v,i=Math.min(k,Y()),_=A.dir,s>=1){let j=A.dir;A=null,x=h(x,-620,620),b=-300,u=_e(R),f=!1,d="air",ve=!0,Ne=e,Oe=460,G=e}}else if(f&&d==="dash"&&u){let s=u.x>=o?1:-1,a=E;if(_=s,x=s*400*a.speed,o+=x*t,p.el){let v=p.el.getBoundingClientRect();o=h(o,v.left+16,v.right-16)}if(i=p.y,e>=ze||Math.abs(u.x-o)<26)if(a.move==="teleport")d="blink",ye=e,q=u,u=null,f=!1,x=0,b=0,V-=1,S(4,o,i,60);else{let v=Math.hypot(u.x-o,u.y-i),k=520*a.speed*(a.move==="heavy"?.8:a.move==="zig"?1.18:a.move==="spin"?1.02:1),j=h(v/k,.42,a.move==="spin"?1.05:a.move==="heavy"?.98:.82);x=(u.x-o)/j,b=(u.y-i-.5*be*j*j)/j,f=!1,d="air",V-=a.move==="heavy"?2.2:1.7,S(a.move==="heavy"?7:4,o,i,a.move==="heavy"?95:72),Ne=e,Oe=j*1e3,ve=a.move==="spin"||Math.abs(u.x-o)>230&&T(0,1)<a.flip}}else if(d==="air"||!f){b+=be*t,x*=1-.12*t,o+=x*t,i+=b*t,_=x<-30?-1:x>30?1:_;let s=r;if(u)if(u.el){let a=u.el.getBoundingClientRect();a.top>=70&&a.top<=M-60?(u.y=a.top+1,s=u.y):u=null}else s=r;if(b>0&&i>=s){let a=Math.abs(b);if(i=s,b=0,x=0,f=!0,d="ground",u&&u.el){let v=u.el.getBoundingClientRect();o=h(o,v.left+18,v.right-18),p={el:u.el,x:o,y:s}}else p=W(o),i=r;u=null,ve=!1,de=0,V+=h(a*.0016,.35,2.3)*(E.move==="heavy"?1.25:1),me=e+150,S(Math.min(14,(E.move==="heavy"?6:3)+Math.floor(a/200)),o,i,Math.min(150,a/8)),I=Number.MAX_SAFE_INTEGER}}d==="air"&&ve?de=_*Math.PI*2*h((e-Ne)/Math.max(140,Oe),0,1):d!=="web"&&(de=0),o=h(o,46,m-46)}V+=(1-K)*210*t,V*=Math.exp(-9.5*t),K=h(K+V*t,.6,1.34);let g="idle",$=e-G;if(w&&(O<2||ge)?g=O<2?"jump":Math.floor(l/.085)%2===0?"runA":"runB":d==="web"||d==="blink"?g="jump":!f||d==="air"?g=b<0?"jump":"fall":e<je?g="giveup":e<fe?g="flee":e<me?g="land":d==="dash"?g=Math.floor(l/.085)%2===0?"runA":"runB":$>5e3?(g="sleep",e>lt&&(lt=e+1100,ue.push({x:o+30,y:i-66,vx:16,vy:-34,life:0,max:1.5,ch:"z"}))):e>at?(at=e+T(2600,5e3),ot=e+140,g="idle"):e<ot?g="blink":N<o-34?g="lookL":N>o+34?g="lookR":g=Math.floor((l+.4)/1.6)%2===0?"idle":"idle2",n.clearRect(0,0,m,M),w){n.globalAlpha=.5*c,n.fillStyle=et,n.fillRect(0,0,m,M),n.globalAlpha=1;let s=Math.floor(m*.52/D*C);if(s>0&&c>.01){n.fillStyle=z,n.textAlign="center",n.textBaseline="alphabetic",n.font=ce(600,P),n.globalAlpha=.55*c,n.fillText("-".repeat(s),m/2,r+2);let a=r-14-y*(m<640?64:96),v=n.createRadialGradient(m/2,a-F,0,m/2,a-F,92);v.addColorStop(0,we),v.addColorStop(1,"rgba(0,0,0,0)"),n.globalAlpha=.22*c*y,n.fillStyle=v,n.beginPath(),n.arc(m/2,a-F,92,0,6.2832),n.fill(),n.globalAlpha=.95*c*h(y*1.4,0,1),n.fillStyle=z,n.fillText(' .-""-. ',m/2,a-F*2.1),n.fillText("( (oo) )",m/2,a-F*1.1),n.fillText(" '-..-' ",m/2,a-F*.1),n.globalAlpha=1}}if(le.length){let s={ctx:n,now:e,dt:t,t:l,W:m,H:M,FS:P,CW:D,LH:F,G:2300,x:o,y:i,vx:x,vy:b,grounded:f,state:d,pose:g,variant:L,colMain:z,colBack:U};for(let a of le)a(s);n.globalAlpha=1,n.textAlign="left",n.textBaseline="alphabetic"}let J=r-i;w&&O<2||tt(o,f?i:r,f?0:J,1);for(let s=ue.length-1;s>=0;s-=1){let a=ue[s];if(a.life+=t,a.life>=a.max){ue.splice(s,1);continue}a.vy+=(a.ch==="z"?-18:900)*t,a.x+=a.vx*t,a.y+=a.vy*t,n.globalAlpha=(1-a.life/a.max)*.6,n.fillStyle=we,n.font=ce(600,P),n.textAlign="center",n.fillText(a.ch,a.x,a.y)}n.globalAlpha=1;let H=1+(f?0:h(J/2400,0,.14)),ke=f?h(x/2600,-.12,.12):h(x/4200,-.08,.08),re=f&&Math.abs(x)<40&&!w?h((N-o)/m,-1,1)*.05*_:0;if(A&&d==="web"){let s=o,a=i-38,v=A.ax-s,k=A.ay-a,j=Math.abs(v)<Math.abs(k)*.6?"|":v*k>0?"\\":"/";n.save(),n.font=ce(700,P),n.textAlign="center",n.fillStyle=z,n.globalAlpha=.85;for(let Q=1;Q<13;Q+=1)n.fillText(j,s+v*Q/13,a+k*Q/13);n.fillText("*",A.ax,A.ay),n.restore()}let Ge=d==="blink"?h((e-ye)/260,0,1):0,Et=d==="blink"?Ge<.5?1-Ge*2:(Ge-.5)*2:1;(d==="dash"||d==="air"||d==="web")&&!(w&&O<2)&&Ve(g,o-_*13,i-2,_,{sx:1/K,sy:K,scale:H,alpha:.15,angle:de+(d==="web"?.45*_:0)});let Tt=(g==="sleep"||g==="idle"||g==="idle2"||g==="giveup"||g==="lookL"||g==="lookR")&&!w?Math.sin(l*(1.6+L*.22)+L*1.7)*(g==="sleep"?1.6:2.2):0,Ue=i+Tt;if(n.save(),n.translate(o,Ue),n.rotate(ke+re+de+(d==="web"?.45*_:0)),n.translate(-o,-Ue),Ve(g,o,Ue,w&&O<2?1:_,{sx:1/K,sy:K,scale:H,alpha:(w&&i<-70?.75:1)*Et}),n.restore(),ie.length){let s={ctx:n,now:e,dt:t,t:l,W:m,H:M,FS:P,CW:D,LH:F,G:2300,x:o,y:i,vx:x,vy:b,grounded:f,state:d,pose:g,variant:L,colMain:z,colBack:U};for(let a of ie)a(s);n.globalAlpha=1,n.textAlign="left",n.textBaseline="alphabetic"}for(let s of Fe.splice(0))s({});X("state",w?"intro":d),X("variant",String(L)),X("vname",E.rpg+" \xB7 "+E.name+" #"+L),X("pose",g),X("perch",p.el?"1":"0"),X("x",String(Math.round(o))),X("y",String(Math.round(i))),ne=requestAnimationFrame(Ae)},St={version:"1.1.0",reduced:Re,refreshPerches:()=>{rt=ft(nt).filter(e=>e.isConnected),p.el&&!p.el.isConnected&&(p=W(o),u=null,d="ground",f=!0,i=Y()),u?.el&&!u.el.isConnected&&(u=null),I=Math.min(I,performance.now()+120)},setVariant:e=>{Le(Math.max(0,e|0))},setLight:(e,t)=>{N=e,ee=t,G=performance.now()},clearLight:()=>{N=-1e4,ee=-1e4,R=-1e4,te=-1e4},jump:(e=-520)=>{f&&(b=e,f=!1,d="air",V-=1.7,S(4,o,i,72),G=performance.now())},nudge:e=>{f||(x+=e)},state:()=>({x:o,y:i,vx:x,vy:b,grounded:f,state:d,pose:B.dataset.pose??"idle",variant:L,rpg:E.rpg,name:E.name,move:E.move,dodge:E.dodge,perch:!!p.el,W:m,H:M,FS:P,CW:D,LH:F,colMain:z,colBack:U,gy:Y()}),addLayer:(e,t="over")=>{let r=t==="under"?le:ie;return r.push(e),()=>{let l=r.indexOf(e);l>=0&&r.splice(l,1)}},setThemeVars:e=>{let t=document.documentElement.style;for(let[r,l]of Object.entries(e))l==null?t.removeProperty(r):t.setProperty(r,l)},dust:(e,t,r,l)=>{S(e,t,r,l)},onFrameOnce:e=>{Fe.push(e)}};window.texugo=St,B.classList.add("is-ready"),ne=requestAnimationFrame(Ae);let dt=()=>{let e=Math.max(1,document.documentElement.scrollHeight-window.innerHeight),t=Math.max(0,Math.min(1,window.scrollY/e));if(xt){let r=Math.min(oe.length-1,Math.floor(t*oe.length+1e-4));r!==Je&&(Je=r,Le(oe[r]),S(6,o,i,75))}else!Te&&t>=Xe&&(Te=!0,S(7,o,i,80))};dt(),window.addEventListener("scroll",()=>{let e=window.scrollY;He+=Math.abs(e-xe),e!==xe&&(Ie=e-xe),xe=e,G=performance.now(),dt()},{passive:!0}),window.addEventListener("pointermove",e=>{N=e.clientX,ee=e.clientY,G=performance.now()},{passive:!0}),window.addEventListener("pointerdown",e=>{N=e.clientX,ee=e.clientY,G=performance.now()},{passive:!0}),document.addEventListener("visibilitychange",()=>{document.hidden?(Me=!1,cancelAnimationFrame(ne)):Me||(Me=!0,qe=performance.now(),ne=requestAnimationFrame(Ae))})}var gt=()=>Rt();document.readyState==="loading"?document.addEventListener("DOMContentLoaded",gt,{once:!0}):gt();})();
+</script>
+<script>(() => {
+  // src/immersion/dragon.ts
+  var D_COLS = 46;
+  var D_FRAMES = {
+    idle: [
+      "                                              ",
+      "                          ,===:'.,            `-._",
+      "                         `:.     `--.         `.",
+      "                          \\.        `.         `.",
+      "                           (,,(,    \\.         `.   ____,-`.,",
+      "                           (,'     `/   \\.   ,--.___`.'",
+      "                          ,  ,'  ,--.  `,   \\.;'         `",
+      "                          `{D, {    \\  :    \\;",
+      "                          V,,'    /  /    //",
+      "                          j;;    /  ,' ,-//.    ,---.      ,",
+      "                          \\;'   /  ,' /  _  \\  /  _  \\   ,'/",
+      "                          \\   `'  / \\  `'  / \\  '.     '",
+      "                          `      '      '"
+    ],
+    wingUp: [
+      "                                              ",
+      "                   \\    /    ,===:'.,            `-._",
+      "                    \\  /    `:.     `--.         `.",
+      "                     \\/      \\.        `.         `.",
+      "                           (,,(,    \\.         `.   ____,-`.,",
+      "                           (,'     `/   \\.   ,--.___`.'",
+      "                          ,  ,'  ,--.  `,   \\.;'         `",
+      "                          `{D, {    \\  :    \\;",
+      "                          V,,'    /  /    //",
+      "                          j;;    /  ,' ,-//.    ,---.      ,",
+      "                          \\;'   /  ,' /  _  \\  /  _  \\   ,'/",
+      "                          \\   `'  / \\  `'  / \\  '.     '",
+      "                          `      '      '"
+    ],
+    breath: [
+      "                                              ",
+      "                          ,===:'.,            `-._",
+      "                         `:.     `--.         `.",
+      "                          \\.        `.         `.",
+      "                           (,,(,    \\.         `.   ____,-`.,",
+      "                           (,'     `/   \\.   ,--.___`.'",
+      "                          ,  ,'  ,--.  `,   \\.;'         `",
+      "                          `{D, {    \\  :    \\;",
+      "                          V,,'    /  /    //",
+      "                          j;;    /  ,' ,-//.    ,---.      ,",
+      "                          \\;'   /  ,' /  _  \\  /  _  \\   ,'/",
+      "                          \\   `'  / \\  `'  / \\  '.     '",
+      "                           ~ ~ ~ ~ ~ ~ ~ ~ ~ ~"
+    ]
+  };
+  function drawDragon(f, d) {
+    const rows = D_FRAMES[d.pose] || D_FRAMES.idle;
+    const scale = f.W < 640 ? 1.15 : 2.1;
+    const { ctx } = f;
+    ctx.save();
+    ctx.translate(d.x, d.y);
+    ctx.scale(d.facing * scale, scale);
+    ctx.font = `700 ${f.FS}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
+    ctx.direction = "ltr";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    const x0 = -(D_COLS * f.CW) / 2;
+    for (let pass = 0; pass < 2; pass++) {
+      const off = pass === 0 ? f.CW * 0.34 : 0;
+      ctx.fillStyle = pass === 0 ? d.colBack : d.colMain;
+      ctx.globalAlpha = (pass === 0 ? 0.55 : 1) * d.alpha;
+      for (let r = 0; r < rows.length; r++) {
+        const wob = Math.sin(f.t * 1.9 + r * 0.55) * (1.6 + r * 0.12);
+        const flap = d.pose === "wingUp" && r < 5 ? Math.sin(f.t * 6) * 2.2 : 0;
+        ctx.fillText(rows[r], x0 + off + wob, -(rows.length - 1 - r) * f.LH + off + flap);
+      }
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  // src/immersion/runtime.ts
+  var manifest = JSON.parse(document.getElementById("imm-manifest").textContent);
+  var track = document.getElementById("imm-track");
+  var depthEl = document.getElementById("imm-depth");
+  var arena = document.getElementById("imm-arena");
+  var boxes = document.getElementById("arena-boxes");
+  var outerTpl = document.getElementById("imm-templates");
+  var LIVE_WINDOW = 3;
+  var heights = /* @__PURE__ */ new Map();
+  var slots = /* @__PURE__ */ new Map();
+  var placeholders = /* @__PURE__ */ new Map();
+  var activeDepth = 0;
+  var run = [];
+  var mode = "timeline";
+  var runSeed = Math.random() * 2147483647 | 0;
+  var endless = false;
+  var runLength = manifest.runLength || 7;
+  function lcg(seed) {
+    let s = seed >>> 0 || 1;
+    return () => (s = s * 1664525 + 1013904223 >>> 0) / 4294967296;
+  }
+  function orderLandings(all, m) {
+    const live = all.filter((l) => l.enabled);
+    const byDate = (a, b) => +new Date(a.updatedAt) - +new Date(b.updatedAt);
+    let base;
+    if (m === "timeline") base = [...live].sort(byDate);
+    else if (m === "recent") base = [...live].sort((a, b) => -byDate(a, b));
+    else {
+      const hasData = live.some((l) => l.visits != null || l.successScore != null);
+      base = hasData ? [...live].sort((a, b) => (b.successScore ?? b.visits ?? 0) - (a.successScore ?? a.visits ?? 0)) : [...live].sort((a, b) => b.weight - a.weight);
+    }
+    return base;
+  }
+  function buildRun(base, len, seed) {
+    const r = lcg(seed);
+    const out = [];
+    for (let i = 0; i < len; i++) {
+      const l = base[i % base.length];
+      const cycle = Math.floor(i / base.length);
+      out.push({
+        key: `${l.id}#${cycle}`,
+        landing: l,
+        depth: i,
+        variant: cycle === 0 ? l.variant : 7 + (seed + i * 2654435761 >>> 0) % 4096,
+        themeJitter: cycle === 0 ? 0 : (r() - 0.5) * 0.18,
+        flip: r() < 0.5
+      });
+    }
+    return out;
+  }
+  function applyMapTheme(inst) {
+    const el = slots.get(inst.depth);
+    if (!el) return;
+    const cs = getComputedStyle(el);
+    const vars = {};
+    for (const v of ["--bg", "--gold", "--accent", "--accent-strong", "--primary", "--canvas-glow"]) {
+      const key = v.replace("--", "");
+      const themeKey = key === "canvasGlow" ? "canvasGlow" : key === "accentStrong" ? "accentStrong" : key;
+      vars[v] = cs.getPropertyValue(v).trim() || (inst.landing.theme[themeKey] ?? null);
+    }
+    const tx = window;
+    if (tx.texugo) {
+      tx.texugo.setThemeVars(vars);
+      tx.texugo.setVariant(inst.variant);
+    }
+    const classChip = document.getElementById("imm-class");
+    if (classChip) classChip.textContent = `class: ${inst.landing.title}`;
+  }
+  function materialise(i) {
+    const inst = run[i];
+    if (!inst || slots.has(i)) return;
+    const tpl = outerTpl.content.querySelector("#map-" + inst.landing.id);
+    if (!tpl) return;
+    const sec = tpl.content.firstElementChild.cloneNode(true);
+    sec.dataset.map = inst.landing.id;
+    sec.dataset.depth = String(i);
+    const h = heights.get(inst.key);
+    if (h) sec.style.minHeight = `${h}px`;
+    const ph = placeholders.get(i);
+    if (ph && ph.parentNode) ph.parentNode.replaceChild(sec, ph);
+    else track.appendChild(sec);
+    slots.set(i, sec);
+    placeholders.delete(i);
+    requestAnimationFrame(() => {
+      heights.set(inst.key, sec.getBoundingClientRect().height);
+      if (window.texugo) window.texugo.refreshPerches();
+    });
+  }
+  function dematerialise(i) {
+    const sec = slots.get(i);
+    if (!sec) return;
+    const h = sec.getBoundingClientRect().height;
+    if (run[i]) heights.set(run[i].key, h);
+    const ph = document.createElement("div");
+    ph.className = "imm-spacer";
+    ph.style.height = `${h}px`;
+    ph.dataset.depth = String(i);
+    sec.parentNode?.replaceChild(ph, sec);
+    slots.delete(i);
+    placeholders.set(i, ph);
+    if (window.texugo) window.texugo.refreshPerches();
+  }
+  function recycle() {
+    const vh = window.innerHeight;
+    let cur = activeDepth;
+    for (const [i, el] of slots) {
+      const r = el.getBoundingClientRect();
+      if (r.top < vh * 0.5 && r.bottom > 0) cur = i;
+    }
+    const lo = Math.max(0, cur - 1);
+    const hi = Math.min(run.length - 1, cur + LIVE_WINDOW - 1);
+    for (const i of [...slots.keys()]) {
+      if (i < lo || i > hi) dematerialise(i);
+    }
+    for (let i = lo; i <= hi; i++) materialise(i);
+    if (cur !== activeDepth) {
+      activeDepth = cur;
+      if (run[cur]) applyMapTheme(run[cur]);
+      depthEl.textContent = `depth ${cur}`;
+    }
+  }
+  function buildArenaBoxes() {
+    if (!boxes) return;
+    boxes.innerHTML = "";
+    for (let i = 0; i < 14; i++) {
+      const b = document.createElement("div");
+      b.className = "arena-box";
+      b.style.left = 5 + Math.random() * 80 + "%";
+      b.style.top = 10 + Math.random() * 60 + "%";
+      b.style.width = 40 + Math.random() * 120 + "px";
+      b.style.height = 30 + Math.random() * 80 + "px";
+      if (i < 4) b.setAttribute("data-texugo-perch", "");
+      boxes.appendChild(b);
+    }
+  }
+  var dragon = {
+    x: 0,
+    y: 0,
+    facing: -1,
+    pose: "idle",
+    colMain: "#ff6b5e",
+    colBack: "#7a1a1a",
+    alpha: 1,
+    hp: 300,
+    maxHp: 300,
+    phase: 1,
+    invulnUntil: 0,
+    lastPoseSwitch: 0,
+    lastAttack: 0,
+    telegraphUntil: 0,
+    telegraphX: 0,
+    telegraphY: 0,
+    active: false
+  };
+  function arenaCenter() {
+    const r = arena.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height * 0.35 };
+  }
+  var dragonUnsub = null;
+  function startDragon() {
+    if (dragon.active) return;
+    dragon.active = true;
+    dragon.hp = dragon.maxHp;
+    dragon.invulnUntil = 0;
+    dragon.phase = 1;
+    dragon.lastAttack = performance.now();
+    const tx = window;
+    if (tx.texugo) {
+      tx.texugo.clearLight();
+      dragonUnsub = tx.texugo.addLayer((f) => {
+        drawDragon(f, dragon);
+        if (dragon.telegraphUntil > f.now) {
+          f.ctx.save();
+          f.ctx.globalAlpha = 0.6;
+          f.ctx.fillStyle = "#ff6b5e";
+          f.ctx.font = `600 ${f.FS}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
+          f.ctx.textAlign = "center";
+          f.ctx.fillText("\xB7 \xB7 \xB7 \xB7 \xB7 \xB7 \xB7 \xB7", dragon.telegraphX, dragon.telegraphY);
+          f.ctx.restore();
+        }
+        const hpChip = document.getElementById("imm-hp");
+        if (hpChip) hpChip.textContent = `dragon ${Math.max(0, dragon.hp)} / ${dragon.maxHp}`;
+      }, "under");
+    }
+    const arenaTop = arena.getBoundingClientRect().top + window.scrollY;
+    const arenaH = arena.offsetHeight;
+    const minScroll = arenaTop - window.innerHeight * 0.1;
+    const maxScroll = arenaTop + arenaH - window.innerHeight * 0.9;
+    const onScroll = () => {
+      if (window.scrollY < minScroll) window.scrollTo(0, minScroll);
+      if (window.scrollY > maxScroll) window.scrollTo(0, maxScroll);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.__arenaScrollLock = onScroll;
+  }
+  function stopDragon() {
+    dragon.active = false;
+    if (dragonUnsub) {
+      dragonUnsub();
+      dragonUnsub = null;
+    }
+    const fn = window.__arenaScrollLock;
+    if (fn) {
+      window.removeEventListener("scroll", fn);
+      delete window.__arenaScrollLock;
+    }
+  }
+  function dragonTick(now) {
+    if (!dragon.active) return;
+    const ac = arenaCenter();
+    dragon.x = ac.x;
+    dragon.y = ac.y;
+    if (dragon.hp <= dragon.maxHp * 0.33) dragon.phase = 3;
+    else if (dragon.hp <= dragon.maxHp * 0.66) dragon.phase = 2;
+    const tx = window;
+    if (tx.texugo) {
+      const st = tx.texugo.state();
+      if ((st.state === "air" || st.state === "web") && st.vy > 0) {
+        const bw = 15 * st.CW, bh = 8 * st.LH;
+        const bx = st.x - bw / 2, by = st.y - bh;
+        const hx = dragon.x - 10 * st.CW, hy = dragon.y - 6 * st.LH;
+        const hw = 20 * st.CW, hh = 6 * st.LH;
+        if (bx < hx + hw && bx + bw > hx && by < hy + hh && by + bh > hy && dragon.invulnUntil < now) {
+          const dmg = 10;
+          dragon.hp = Math.max(0, dragon.hp - dmg);
+          dragon.invulnUntil = now + 1200;
+          if (tx.texugo.jump) tx.texugo.jump(-560);
+          if (tx.texugo.nudge) tx.texugo.nudge(st.x < dragon.x ? -400 : 400);
+          if (tx.texugo.dust) tx.texugo.dust(6, st.x, st.y, 110);
+        }
+      }
+    }
+    if (now - dragon.lastPoseSwitch > 420) {
+      dragon.pose = dragon.pose === "idle" ? "wingUp" : "idle";
+      dragon.lastPoseSwitch = now;
+    }
+    const interval = dragon.phase === 1 ? 2400 : dragon.phase === 2 ? 1800 : 1300;
+    if (now - dragon.lastAttack > interval) {
+      dragon.lastAttack = now;
+      const r = Math.random();
+      if (dragon.phase === 3 && r < 0.3) {
+        dragon.pose = "breath";
+        dragon.telegraphUntil = now + 900;
+        dragon.telegraphX = ac.x;
+        dragon.telegraphY = ac.y - 60;
+        setTimeout(() => {
+          dragon.pose = "idle";
+        }, 900);
+      } else if (r < 0.5) {
+        dragon.pose = "breath";
+        dragon.telegraphUntil = now + 600;
+        dragon.telegraphX = ac.x;
+        dragon.telegraphY = ac.y + 20;
+        setTimeout(() => {
+          dragon.pose = "idle";
+        }, 600);
+        if (window.texugo) window.texugo.setLight(ac.x, ac.y + 40);
+        setTimeout(() => {
+          if (window.texugo) window.texugo.clearLight();
+        }, 700);
+      } else {
+        dragon.pose = "wingUp";
+        dragon.telegraphUntil = now + 500;
+        dragon.telegraphX = ac.x;
+        dragon.telegraphY = ac.y + 60;
+        setTimeout(() => {
+          dragon.pose = "idle";
+        }, 500);
+        if (window.texugo) window.texugo.setLight(ac.x - 100, ac.y + 80);
+        setTimeout(() => {
+          if (window.texugo) window.texugo.clearLight();
+        }, 600);
+      }
+    }
+    if (dragon.hp <= 0) {
+      stopDragon();
+      document.getElementById("imm-gratitude")?.classList.add("open");
+      return;
+    }
+    requestAnimationFrame(dragonTick);
+  }
+  var arenaObserver = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting && e.intersectionRatio > 0.3) {
+        startDragon();
+        dragonTick(performance.now());
+      }
+    }
+  }, { threshold: [0.3] });
+  arenaObserver.observe(arena);
+  document.getElementById("imm-retry")?.addEventListener("click", () => {
+    document.getElementById("imm-gratitude")?.classList.remove("open");
+    dragon.hp = dragon.maxHp;
+    dragon.phase = 1;
+    startDragon();
+    dragonTick(performance.now());
+  });
+  document.querySelectorAll("[data-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      mode = btn.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      rebuild();
+    });
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (window.texugo) window.texugo.jump();
+    }
+    if (e.code === "ArrowLeft") {
+      if (window.texugo) window.texugo.nudge(-200);
+    }
+    if (e.code === "ArrowRight") {
+      if (window.texugo) window.texugo.nudge(200);
+    }
+  });
+  document.getElementById("imm-jump")?.addEventListener("click", () => {
+    if (window.texugo) window.texugo.jump();
+  });
+  document.getElementById("imm-strike")?.addEventListener("click", () => {
+    if (!dragon.active) return;
+    if (dragon.invulnUntil > performance.now()) return;
+    dragon.hp = Math.max(0, dragon.hp - 8);
+    dragon.invulnUntil = performance.now() + 1200;
+    if (window.texugo) window.texugo.dust(4, dragon.x, dragon.y, 80);
+    if (dragon.hp <= 0) {
+      stopDragon();
+      document.getElementById("imm-gratitude")?.classList.add("open");
+    }
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") document.getElementById("imm-gratitude")?.classList.remove("open");
+  });
+  function rebuild() {
+    const base = orderLandings(manifest.landings, mode);
+    run = buildRun(base, endless ? 1e3 : runLength, runSeed);
+    track.innerHTML = "";
+    slots.clear();
+    placeholders.clear();
+    for (let i = 0; i < Math.min(run.length, LIVE_WINDOW + 2); i++) {
+      const ph = document.createElement("div");
+      ph.className = "imm-spacer";
+      ph.style.height = "900px";
+      ph.dataset.depth = String(i);
+      track.appendChild(ph);
+      placeholders.set(i, ph);
+    }
+    activeDepth = 0;
+    for (let i = 0; i < Math.min(LIVE_WINDOW, run.length); i++) materialise(i);
+    if (run[0]) applyMapTheme(run[0]);
+    depthEl.textContent = "depth 0";
+    const classChip = document.getElementById("imm-class");
+    if (classChip && run[0]) classChip.textContent = `class: ${run[0].landing.title}`;
+  }
+  function init() {
+    buildArenaBoxes();
+    rebuild();
+    let scrollTimer = null;
+    window.addEventListener("scroll", () => {
+      if (scrollTimer) return;
+      scrollTimer = requestAnimationFrame(() => {
+        scrollTimer = null;
+        recycle();
+      });
+    }, { passive: true });
+  }
+  var lang = (navigator.language || "en").toLowerCase().startsWith("pt") ? "pt" : "en";
+  function applyLang() {
+    document.querySelectorAll("[data-i18n-en]").forEach((el) => {
+      const en = el.dataset.i18nEn;
+      const pt = el.dataset.i18nPt;
+      el.textContent = lang === "pt" ? pt : en;
+    });
+  }
+  applyLang();
+  document.getElementById("imm-lang")?.addEventListener("click", () => {
+    lang = lang === "pt" ? "en" : "pt";
+    applyLang();
+  });
+  var gratitude = document.getElementById("imm-gratitude");
+  if (gratitude) {
+    gratitude.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const focusable = gratitude.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])');
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+  }
+  var obs = new MutationObserver(() => {
+    if (gratitude?.classList.contains("open")) {
+      document.getElementById("imm-retry")?.focus();
+    }
+  });
+  if (gratitude) obs.observe(gratitude, { attributes: true, attributeFilter: ["class"] });
+  init();
+})();
+</script>
+</body>
+</html>
