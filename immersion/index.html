@@ -134,6 +134,11 @@ body {
 .imm-hud-chip{font-family:ui-monospace,monospace;font-size:12px;opacity:.8}
 .imm-help{font-size:11px;opacity:.5;cursor:help}
 
+/* procedural strata (echoes of visited landings) */
+.imm-stratum{position:relative;min-height:60vh;padding:12vh 6vw;display:flex;flex-direction:column;gap:28px;border-block:1px solid var(--imm-line)}
+.imm-stratum-title{font:600 13px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;opacity:.7;color:var(--imm-accent)}
+.imm-stratum [data-texugo-perch]{pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -4095,40 +4100,11 @@ docker run -d --name subalchemy -p 7777:7777 -v subalchemy:/data subalchemy</cod
   var runList = [];
   var mode = "timeline";
   var runSeed = Math.random() * 2147483647 | 0;
-  var endless = false;
+  var endless = new URLSearchParams(location.search).get("mode") === "endless";
   var runLength = manifest.runLength || 7;
   function lcg(seed) {
     let s = seed >>> 0 || 1;
     return () => (s = s * 1664525 + 1013904223 >>> 0) / 4294967296;
-  }
-  function orderLandings(all, m) {
-    const live = all.filter((l) => l.enabled);
-    const byDate = (a, b) => +new Date(a.updatedAt) - +new Date(b.updatedAt);
-    let base;
-    if (m === "timeline") base = [...live].sort(byDate);
-    else if (m === "recent") base = [...live].sort((a, b) => -byDate(a, b));
-    else {
-      const hasData = live.some((l) => l.visits != null || l.successScore != null);
-      base = hasData ? [...live].sort((a, b) => (b.successScore ?? b.visits ?? 0) - (a.successScore ?? a.visits ?? 0)) : [...live].sort((a, b) => b.weight - a.weight);
-    }
-    return base;
-  }
-  function buildRun(base, len, seed) {
-    const r = lcg(seed);
-    const out = [];
-    for (let i = 0; i < len; i++) {
-      const l = base[i % base.length];
-      const cycle = Math.floor(i / base.length);
-      out.push({
-        key: `${l.id}#${cycle}`,
-        landing: l,
-        depth: i,
-        variant: cycle === 0 ? l.variant : 7 + (seed + i * 2654435761 >>> 0) % 4096,
-        themeJitter: cycle === 0 ? 0 : (r() - 0.5) * 0.18,
-        flip: r() < 0.5
-      });
-    }
-    return out;
   }
   function applyMapTheme(inst) {
     const el = slots.get(inst.depth);
@@ -4151,13 +4127,15 @@ docker run -d --name subalchemy -p 7777:7777 -v subalchemy:/data subalchemy</cod
   function materialise(i) {
     const inst = runList[i];
     if (!inst || slots.has(i)) return;
-    const tpl = outerTpl.content.querySelector("#map-" + inst.landing.id);
-    if (!tpl) return;
-    const sec = tpl.content.firstElementChild.cloneNode(true);
+    const sec = inst.stratum ? makeStratum(inst) : (() => {
+      const tpl = outerTpl.content.querySelector("#map-" + inst.landing.id);
+      if (!tpl) return null;
+      return tpl.content.firstElementChild.cloneNode(true);
+    })();
+    if (!sec) return;
     sec.dataset.map = inst.landing.id;
     sec.dataset.depth = String(i);
-    const h = heights.get(inst.key);
-    if (h) sec.style.minHeight = `${h}px`;
+    sec.style.minHeight = mapHeight(inst) + "px";
     const ph = placeholders.get(i);
     if (ph && ph.parentNode) ph.parentNode.replaceChild(sec, ph);
     else track.appendChild(sec);
@@ -4439,22 +4417,116 @@ docker run -d --name subalchemy -p 7777:7777 -v subalchemy:/data subalchemy</cod
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") document.getElementById("imm-gratitude")?.classList.remove("open");
   });
+  var heightByLanding = /* @__PURE__ */ new Map();
+  function premeasure() {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;left:-99999px;top:0;width:" + (track.clientWidth || innerWidth) + "px;visibility:hidden;";
+    document.body.appendChild(probe);
+    for (const l of manifest.landings.filter((x) => x.enabled)) {
+      const tpl = outerTpl.content.querySelector("#map-" + l.id);
+      if (!tpl) continue;
+      const sec = tpl.content.firstElementChild.cloneNode(true);
+      probe.appendChild(sec);
+      heightByLanding.set(l.id, sec.getBoundingClientRect().height || 900);
+      probe.removeChild(sec);
+    }
+    probe.remove();
+  }
+  var harvestCache = /* @__PURE__ */ new Map();
+  function harvest(landingId) {
+    if (harvestCache.has(landingId)) return harvestCache.get(landingId);
+    const tpl = outerTpl.content.querySelector("#map-" + landingId);
+    const src = tpl?.content?.firstElementChild;
+    const pick = src ? Array.from(src.querySelectorAll('[class*="card"],[class*="panel"],[class*="cover"],h1,h2,h3,figure,blockquote,li,p')) : [];
+    const frags = pick.slice(0, 60).map((el) => {
+      const c = el.cloneNode(true);
+      c.removeAttribute("id");
+      c.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+      c.setAttribute("data-texugo-perch", "");
+      return c;
+    });
+    harvestCache.set(landingId, frags);
+    return frags;
+  }
+  function stratumTitle(depth, r) {
+    const titles = ["echo", "stratum", "echo", "revisit"];
+    const pt = ["eco", "estrato", "eco", "revisita"];
+    const isPt = (navigator.language || "en").toLowerCase().startsWith("pt");
+    const arr = isPt ? pt : titles;
+    return arr[depth % arr.length] + " \xB7 " + (depth + 1);
+  }
+  function makeStratum(inst) {
+    const r = lcg((runSeed ^ inst.depth * 2654435769) >>> 0);
+    const frags = harvest(inst.landing.id);
+    const sec = document.createElement("section");
+    sec.className = "imm-stratum";
+    sec.setAttribute("data-nosnippet", "");
+    sec.dataset.map = inst.landing.id;
+    sec.dataset.depth = String(inst.depth);
+    const h = document.createElement("h2");
+    h.className = "imm-stratum-title";
+    h.setAttribute("data-texugo-perch", "");
+    h.textContent = stratumTitle(inst.depth, r);
+    sec.appendChild(h);
+    const n = 4 + Math.floor(r() * 5);
+    for (let k = 0; k < n && frags.length; k++) {
+      sec.appendChild(frags[Math.floor(r() * frags.length)].cloneNode(true));
+    }
+    return sec;
+  }
+  function mapHeight(inst) {
+    return heights.get(inst.key) ?? heightByLanding.get(inst.landing.id) ?? 900;
+  }
+  function ensureRun(n) {
+    while (runList.length <= n) runList.push(makeMap(runList.length));
+  }
+  function makeMap(i) {
+    const base = orderedBase;
+    const l = base[i % base.length];
+    const cycle = Math.floor(i / base.length);
+    const r = lcg(runSeed + i * 2654435761);
+    return {
+      key: l.id + "#" + cycle,
+      landing: l,
+      depth: i,
+      variant: cycle === 0 ? l.variant : 7 + (runSeed + i * 2654435761 >>> 0) % 4096,
+      themeJitter: cycle === 0 ? 0 : (r() - 0.5) * 0.18,
+      flip: r() < 0.5,
+      stratum: cycle > 0
+    };
+  }
+  function orderLandings(all, m) {
+    const live = all.filter((l) => l.enabled);
+    const byDate = (a, b) => +new Date(a.updatedAt) - +new Date(b.updatedAt);
+    let base;
+    if (m === "timeline") base = [...live].sort(byDate);
+    else if (m === "recent") base = [...live].sort((a, b) => -byDate(a, b));
+    else {
+      const hasData = live.some((l) => l.visits != null || l.successScore != null);
+      base = hasData ? [...live].sort((a, b) => (b.successScore ?? b.visits ?? 0) - (a.successScore ?? a.visits ?? 0)) : [...live].sort((a, b) => b.weight - a.weight);
+    }
+    return base;
+  }
+  var orderedBase = [];
   function rebuild() {
-    const base = orderLandings(manifest.landings, mode);
-    runList = buildRun(base, endless ? 1e3 : runLength, runSeed);
+    premeasure();
+    orderedBase = orderLandings(manifest.landings, mode);
+    runList = [];
+    ensureRun(endless ? LIVE_WINDOW + 2 : runLength);
     track.innerHTML = "";
     slots.clear();
     placeholders.clear();
-    for (let i = 0; i < Math.min(runList.length, LIVE_WINDOW + 2); i++) {
+    const count = endless ? LIVE_WINDOW + 2 : runList.length;
+    for (let i = 0; i < count; i++) {
       const ph = document.createElement("div");
       ph.className = "imm-spacer";
-      ph.style.height = "900px";
+      ph.style.height = mapHeight(runList[i]) + "px";
       ph.dataset.depth = String(i);
       track.appendChild(ph);
       placeholders.set(i, ph);
     }
     activeDepth = 0;
-    for (let i = 0; i < Math.min(LIVE_WINDOW, runList.length); i++) materialise(i);
+    for (let i = 0; i < Math.min(LIVE_WINDOW, count); i++) materialise(i);
     if (runList[0]) applyMapTheme(runList[0]);
     depthEl.textContent = "depth 0";
     const classChip = document.getElementById("imm-class");
