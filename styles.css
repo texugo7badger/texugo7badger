@@ -725,6 +725,8 @@ tbody td:nth-child(2) {
   .wrap {
     width: min(var(--wrap), 100% - 40px);
   }
+  /* o botão de simulação do texugo divide a linha do header em 390px */
+  .head-row { gap: 12px; }
 
   .site-nav {
     display: none;
