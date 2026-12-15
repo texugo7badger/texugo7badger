@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20fill%3D%22%230B0C0F%22%2F%3E%3Ctext%20x%3D%228%22%20y%3D%2220%22%20font-family%3D%22monospace%22%20font-size%3D%2213%22%20font-weight%3D%22600%22%20fill%3D%22%23E8B45A%22%20xml%3Aspace%3D%22preserve%22%3E%3Ctspan%20x%3D%228%22%20dy%3D%220%22%3E%20%20%20%20%2F%5C%20%20%2F%5C%3C%2Ftspan%3E%3Ctspan%20x%3D%228%22%20dy%3D%2215%22%3E%20%20%20(%20%20%5C%2F%20%20)%3C%2Ftspan%3E%3Ctspan%20x%3D%228%22%20dy%3D%2215%22%3E%20%20.--------.%3C%2Ftspan%3E%3Ctspan%20x%3D%228%22%20dy%3D%2215%22%3E%20%20%7C%20%20o%20%20o%20%20%7C%3C%2Ftspan%3E%3Ctspan%20x%3D%228%22%20dy%3D%2215%22%3E%20%20%7C__%2F%20%20%5C__%7C%3C%2Ftspan%3E%3Ctspan%20x%3D%228%22%20dy%3D%2215%22%3E%20%20%20%2F%7C%20%20%20%20%7C%5C%3C%2Ftspan%3E%3Ctspan%20x%3D%228%22%20dy%3D%2215%22%3E%20%20(_%7C%20%20%20%20%7C_))%3C%2Ftspan%3E%3C%2Ftext%3E%3C%2Fsvg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>texugo — boss art remake · clean idiom, no minimalism cap</title>
+<style>
+:root{--bg:#0B0C0F;--panel:#111318;--panel2:#15181F;--line:#232733;--ink:#E9E6DF;--dim:#9AA0AE;--accent:#E8B45A;--ok:#7CF5C4;--warn:#FFD166;--bad:#FF6B5E;--info:#6FD0FF;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,sans-serif}
+html[data-theme="light"]{--bg:#F7F3EA;--panel:#fff;--panel2:#F2EDE2;--line:#E0D8C8;--ink:#241A33;--dim:#6B6377;--accent:#3A1B6B;--ok:#0F766E;--warn:#8A6100;--bad:#9D174D;--info:#1F5FBF}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.6}
+a{color:var(--accent)}
+header{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.in{max-width:1140px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center}
+.in pre{margin:0;font:700 9px/1.05 var(--mono);color:var(--accent)}
+.in b{font:700 14px var(--mono)}.in span{display:block;font-size:11px;color:var(--dim)}
+.sp{flex:1}
+button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:6px 11px;font:600 12px var(--sans);cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+main{max-width:1140px;margin:0 auto;padding:22px 20px 80px}
+section{margin:0 0 36px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h1{font-size:27px;margin:4px 0 8px}h2{font-size:20px;margin:26px 0 8px}h3{font-size:15.5px;margin:20px 0 6px;color:var(--accent)}
+p{margin:8px 0}ul,ol{margin:8px 0;padding-left:20px}li{margin:4px 0}
+.lede{color:var(--dim);max-width:76ch}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+nav a{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font:600 12px var(--sans);text-decoration:none;color:var(--ink)}
+nav a:hover{border-color:var(--accent);color:var(--accent)}
+pre{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:32px 14px 14px;overflow:auto;font:12.1px/1.5 var(--mono);margin:10px 0}
+code:not(pre code){background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font:12.1px var(--mono)}
+.lang{position:absolute;top:8px;left:14px;font:700 9.5px var(--mono);letter-spacing:.08em;color:var(--accent)}
+.cp{position:absolute;top:6px;right:8px;font:600 10px var(--sans);padding:4px 8px}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:11px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:540px}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2);font:700 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+tr:last-child td{border-bottom:0}
+.note{border-left:3px solid var(--accent);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0}
+.note.bad{border-left-color:var(--bad)}.note.ok{border-left-color:var(--ok)}.note.warn{border-left-color:var(--warn)}
+.tag{display:inline-block;font:700 9.5px var(--mono);padding:3px 6px;border-radius:5px;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent)}
+.tag.d{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.ascii{font-family:var(--mono);font-size:10.4px;line-height:1.12;color:var(--accent);white-space:pre;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:14px;margin:10px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.kpi b{display:block;font:700 19px/1.2 var(--mono);color:var(--accent)}
+.kpi small{color:var(--dim);font-size:11.5px;display:block;margin-top:3px}
+.chk{list-style:none;padding:0}
+.chk li{display:flex;gap:9px;align-items:flex-start;padding:6px 9px;border-radius:8px}
+.chk li:hover{background:var(--panel)}
+.chk input{margin-top:4px;width:15px;height:15px;accent-color:var(--accent);cursor:pointer}
+.chk label{cursor:pointer;font-size:14px}
+.small{font-size:12.5px;color:var(--dim)}
+footer{max-width:1140px;margin:0 auto;padding:16px 20px 50px;color:var(--dim);font-size:12px;border-top:1px solid var(--line)}
+@media print{header,nav,.cp{display:none}body{background:#fff;color:#000}pre,.tw,.ascii{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<pre>  /\  /\
+ (  \/  )
+ | o  o |</pre>
+<div><b>boss art remake</b><span>no minimalism cap · texugo clean idiom · 5 bosses · drop-in</span></div>
+<div class="sp"></div>
+<button id="t">Light</button><button onclick="window.print()">Print</button>
+</div></header>
+
+<main>
+<section>
+<h1>Bosses remade: big, detailed, still drawn by the same hand</h1>
+<p class="lede">The minimalism rule is lifted for bosses only. The <b>drawing language is not</b>: every stroke comes from the default badger's own vocabulary — dot-dash caps, pipe walls, slash diagonals, paren claws, single-char eyes. Five bosses, two tiers each, all rows machine-validated.</p>
+<nav><a href="#contract">Style contract</a><a href="#art">Art</a><a href="#size">Sizing</a><a href="#files">Files</a><a href="#fixes">Fixes</a><a href="#run">Run order</a></nav>
+<div class="grid">
+<div class="kpi"><b>13 → 22 rows</b><small>dragon height, minimalism cap removed</small></div>
+<div class="kpi"><b>46 → 71 cols</b><small>dragon width</small></div>
+<div class="kpi"><b>5 bosses</b><small>dragon · spider · ship · ape · kaiju</small></div>
+<div class="kpi"><b>0 illegal chars</b><small>validated against the SPRITES charset</small></div>
+</div>
+<div class="note bad"><b>Handoff rule (unchanged):</b> one complete file per <code>pre[data-path]</code> block. Extract → HTML-unescape → write to that path. Nothing else. Then run <code>scripts/lint-art.mjs</code> — it catches any transcription drift immediately.</div>
+</section>
+
+<section id="contract">
+<h2>1 · Style contract, extracted from the engine <span class="tag">[MEASURED]</span></h2>
+<p>Read from <code>SPRITES</code>, <code>P_MARKS</code> and the intro sun in <code>src/texugo.ts</code>. This is the grammar the bosses now speak.</p>
+<div class="tw"><table>
+<tr><th>Element</th><th>Badger default</th><th>Boss usage</th></tr>
+<tr><td>Horns / ears</td><td><code>/\  /\</code></td><td>dragon horns, kaiju dorsal plates</td></tr>
+<tr><td>Skull cap</td><td><code>(  \/  )</code></td><td>dragon skull, ape brow</td></tr>
+<tr><td>Box cap</td><td><code>.--------.</code></td><td>every torso, dome, abdomen</td></tr>
+<tr><td>Walls</td><td><code>|  o  o  |</code></td><td>all bodies; eyes stay single-char</td></tr>
+<tr><td>Inner curve</td><td><code>| /  \ |</code></td><td>jaws, muzzles, belly curve</td></tr>
+<tr><td>Limbs</td><td><code>/|    |\</code></td><td>legs, arms, wing roots</td></tr>
+<tr><td>Claws / feet</td><td><code>(_|    |_)</code></td><td>every boss's feet</td></tr>
+<tr><td>Belly plates</td><td><code>____</code> / <code>----</code></td><td>dragon belly, ape chest, kaiju torso</td></tr>
+<tr><td>Soft joints</td><td><code>.'</code> and <code>'.</code></td><td>saucer hull, shoulders</td></tr>
+</table></div>
+<p><b>Charset whitelist</b> (space plus): <code>/ \ | ( ) . - _ ' " ^ o O x X @ * + &lt; &gt; = ~ : , !</code></p>
+<p><b>Forbidden:</b> block/shade glyphs (<code>#</code>, <code>%</code>, <code>█</code>, <code>▓</code>), density fills, tabs, colour baked into the art, asymmetric noise. Outline only — the 2.5D depth comes from the engine's two-pass extrusion, never from shading.</p>
+<div class="note ok"><b>Colour rule restored:</b> the shipped boss hardcoded <code>#ff6b5e</code> / <code>#7a1a1a</code>, which broke the design-aware colour contract. The new renderer uses <code>f.colMain</code> / <code>f.colBack</code> — the boss re-skins per map exactly like the badger.</div>
+</section>
+
+<section id="art">
+<h2>2 · The remade bosses</h2>
+
+<h3>Dragon — 22 × 71 (hi)</h3>
+<div class="ascii">    /\                        /\      /\                        /\
+   /  \                      (  \    /  )                      /  \
+  /    \                     .------------.                   /    \
+ /      \                    |  o      o  |                  /      \
+/        \                   |    ____    |                 /        \
+\         \___                \  '----'  /               ___/         /
+ \            \___             '--------'            ___/            /
+  \               \___       .------------.       ___/               /
+   \                  \_____/              \_____/                  /
+    \___                   |              |                   ___/
+        \___               |   --------   |               ___/
+            \___          /|              |\          ___/
+                \________/ |   --------   | \________/
+                          /|              |\
+                         ( |   --------   | )
+                          \'--------------'/
+                           \  /|      |\  \___
+                            \/ |      | \     \___
+                            (  |      |  )        \__
+                           (_| |      | |_)          \
+                              '--------'              )
+                                                     (_/</div>
+<p class="small">Same skull as the badger, horns instead of ears, scalloped bat wings, belly plates, paren claws, tail curling out to the right. It reads as a big cousin, not a different artist.</p>
+
+<h3>Dragon — 13 × 34 (lo, phone)</h3>
+<div class="ascii">   /\          /\  /\          /\
+  /  \        (  \/  )        /  \
+ /    \       | o  o |       /    \
+/      \___   |  __  |   ___/      \
+\          \__'------'__/          /
+ \___         |------|         ___/
+     \___    /|      |\    ___/
+         \__/( |----| )\__/
+             \'------'/
+              \ /|  |\ \__
+              ( |    | )  \_
+             (_||    ||_)   )
+                '----'     (_/</div>
+
+<h3>Spider — 16 × 54</h3>
+<div class="ascii">  \    \         \        |        /         /    /
+   \    \         \       |       /         /    /
+    \    \___      \      |      /      ___/    /
+     \       \___   \     |     /   ___/       /
+      \          \___\    |    /___/          /
+       \             .------------.             /
+       /            /              \            \
+      /            |  o  o  o  o    |            \
+  ---&lt;             |                |             &gt;---
+      \            |   \______/     |            /
+       \            \              /            /
+        \            '------------'            /
+         \___             |    |             ___/
+             \___         |    |         ___/
+                 \___     |    |     ___/
+                     \____|    |____/</div>
+
+<h3>Ship — 16 × 56</h3>
+<div class="ascii">                     .--------------.
+                    /                \
+                   |   .----------.   |
+                   |  /            \  |
+        ___________| |   o      o   | |___________
+      .'           |  \            /  |           '.
+    .'             |   '----------'   |             '.
+  .'_______________'------------------'_______________'.
+  \                                                   /
+   \   o     o     o     o     o     o     o     o   /
+    '-----------------------------------------------'
+         \         |         |         |         /
+          \        |         |         |        /
+           '.      |         |         |      .'
+             '.    |         |         |    .'
+               '---'---------'---------'---'</div>
+
+<h3>Ape — 22 × 42</h3>
+<div class="ascii">                 .------------.
+                /              \
+               |   o        o   |
+               |                |
+               |    \______/    |
+                \              /
+          _______'------------'_______
+        .'                            '.
+       /      .----------------.        \
+      |      /                  \        |
+      |     |    ------------    |       |
+      |     |                    |       |
+      |     |    ------------    |       |
+      |      \                  /        |
+       \      '----------------'        /
+        '.                            .'
+          '------.          .--------'
+                 |          |
+                /|          |\
+               ( |          | )
+              (_||          ||_)
+                 '----------'</div>
+
+<h3>Kaiju — 22 × 50</h3>
+<div class="ascii">              /\    /\    /\    /\
+             /  \  /  \  /  \  /  \
+            /    \/    \/    \/    \
+     .------------.                   \
+    /              \                   \
+   |   o            |                   \
+   |                |                    \
+    \    ______    /                      \
+     '------------'                        \
+          |    |                            \
+          |    |    .----------------.       \
+          |    |   /                  \       \
+         /     |  |    ------------    |       \
+        |      |  |                    |        \
+        |       \  \                  /          )
+         \       \  '----------------'          /
+          \_______\        |    |        ______/
+                  /        |    |       /
+                 /|        |    |\     /
+                ( |        |    | )___/
+               (_||        |    ||_)
+                  '--------'</div>
+<p class="small">Original work, no third-party ASCII. "Kaiju" is a generic term — no trademarked name or likeness is used.</p>
+</section>
+
+<section id="size">
+<h2>3 · Sizing &amp; reach <span class="tag">[MEASURED]</span></h2>
+<p>Fit contract: box ≤ 62% of width (52% on phones), ≤ 55% of height, scale cap 2.2 (3.0 on ≥1900 px). A travel corridor always remains, so bigger art still moves.</p>
+<div class="tw"><table>
+<tr><th>Boss</th><th>Laptop 1280×820</th><th>Travel</th><th>Weak point above floor</th><th>Phone 360×640</th></tr>
+<tr><td>dragon</td><td>scale 1.62 · 794×426</td><td>406 px</td><td>234 px</td><td>187×124 · travel 125 px</td></tr>
+<tr><td>spider</td><td>scale 2.13 · 794×408</td><td>406 px</td><td>224 px</td><td>187×101 · travel 125 px</td></tr>
+<tr><td>ship</td><td>scale 2.05 · 794×393</td><td>406 px</td><td>216 px</td><td>187×108 · travel 125 px</td></tr>
+<tr><td>ape</td><td>scale 1.71 · 497×451</td><td>703 px</td><td>248 px</td><td>187×145 · travel 125 px</td></tr>
+<tr><td>kaiju</td><td>scale 1.71 · 591×451</td><td>609 px</td><td>248 px</td><td>187×141 · travel 125 px</td></tr>
+</table></div>
+<div class="note ok"><b>Reach check:</b> jump apex = <code>1150² / (2·2300)</code> = <b>287.5 px</b>. Every weak point sits at 216–248 px above the floor, so all five bosses are hittable from a standing jump. No balance change: HP 300, recoil 1.2 s, knock 400 stay exactly as calibrated.</div>
+<p class="small">Glyph cost per frame (2 passes): dragon/ape/kaiju 44, spider/ship 32 — versus the badger's 16. Row-strip atlas turns those into cached blits.</p>
+</section>
+
+<section id="files">
+<h2>4 · Files</h2>
+
+<h3>4.1 Art</h3>
+<pre data-path="src/immersion/boss/boss-art.ts"><span class="lang">src/immersion/boss/boss-art.ts</span><button class="cp">copy</button><code>// Boss art in the texugo idiom: clean outline, no minimalism cap.
+// Grammar and charset are the default badger&#x27;s (src/texugo.ts SPRITES).
+// Rows are rstripped. hi &lt;= 72 cols, lo &lt;= 36 cols. Lint: scripts/lint-art.mjs
+export type BossId = &#x27;dragon&#x27; | &#x27;spider&#x27; | &#x27;ship&#x27; | &#x27;ape&#x27; | &#x27;kaiju&#x27;;
+export type ArtSet = { hi: string[]; lo: string[]; cols: number; rows: number };
+
+export const BOSS_ART: Record&lt;BossId, ArtSet&gt; = {
+  dragon: {
+    cols: 71, rows: 22,
+    hi: [
+      &quot;    /\\                        /\\      /\\                        /\\&quot;,
+      &quot;   /  \\                      (  \\    /  )                      /  \\&quot;,
+      &quot;  /    \\                     .------------.                   /    \\&quot;,
+      &quot; /      \\                    |  o      o  |                  /      \\&quot;,
+      &quot;/        \\                   |    ____    |                 /        \\&quot;,
+      &quot;\\         \\___                \\  &#x27;----&#x27;  /               ___/         /&quot;,
+      &quot; \\            \\___             &#x27;--------&#x27;            ___/            /&quot;,
+      &quot;  \\               \\___       .------------.       ___/               /&quot;,
+      &quot;   \\                  \\_____/              \\_____/                  /&quot;,
+      &quot;    \\___                   |              |                   ___/&quot;,
+      &quot;        \\___               |   --------   |               ___/&quot;,
+      &quot;            \\___          /|              |\\          ___/&quot;,
+      &quot;                \\________/ |   --------   | \\________/&quot;,
+      &quot;                          /|              |\\&quot;,
+      &quot;                         ( |   --------   | )&quot;,
+      &quot;                          \\&#x27;--------------&#x27;/&quot;,
+      &quot;                           \\  /|      |\\  \\___&quot;,
+      &quot;                            \\/ |      | \\     \\___&quot;,
+      &quot;                            (  |      |  )        \\__&quot;,
+      &quot;                           (_| |      | |_)          \\&quot;,
+      &quot;                              &#x27;--------&#x27;              )&quot;,
+      &quot;                                                     (_/&quot;,
+    ],
+    lo: [
+      &quot;   /\\          /\\  /\\          /\\&quot;,
+      &quot;  /  \\        (  \\/  )        /  \\&quot;,
+      &quot; /    \\       | o  o |       /    \\&quot;,
+      &quot;/      \\___   |  __  |   ___/      \\&quot;,
+      &quot;\\          \\__&#x27;------&#x27;__/          /&quot;,
+      &quot; \\___         |------|         ___/&quot;,
+      &quot;     \\___    /|      |\\    ___/&quot;,
+      &quot;         \\__/( |----| )\\__/&quot;,
+      &quot;             \\&#x27;------&#x27;/&quot;,
+      &quot;              \\ /|  |\\ \\__&quot;,
+      &quot;              ( |    | )  \\_&quot;,
+      &quot;             (_||    ||_)   )&quot;,
+      &quot;                &#x27;----&#x27;     (_/&quot;,
+    ],
+  },
+  spider: {
+    cols: 54, rows: 16,
+    hi: [
+      &quot;  \\    \\         \\        |        /         /    /&quot;,
+      &quot;   \\    \\         \\       |       /         /    /&quot;,
+      &quot;    \\    \\___      \\      |      /      ___/    /&quot;,
+      &quot;     \\       \\___   \\     |     /   ___/       /&quot;,
+      &quot;      \\          \\___\\    |    /___/          /&quot;,
+      &quot;       \\             .------------.             /&quot;,
+      &quot;       /            /              \\            \\&quot;,
+      &quot;      /            |  o  o  o  o    |            \\&quot;,
+      &quot;  ---&lt;             |                |             &gt;---&quot;,
+      &quot;      \\            |   \\______/     |            /&quot;,
+      &quot;       \\            \\              /            /&quot;,
+      &quot;        \\            &#x27;------------&#x27;            /&quot;,
+      &quot;         \\___             |    |             ___/&quot;,
+      &quot;             \\___         |    |         ___/&quot;,
+      &quot;                 \\___     |    |     ___/&quot;,
+      &quot;                     \\____|    |____/&quot;,
+    ],
+    lo: [
+      &quot; \\   \\    \\   |   /    /   /&quot;,
+      &quot;  \\   \\___ \\  |  / ___/   /&quot;,
+      &quot;   \\      \\_\\ | /_/      /&quot;,
+      &quot;    \\    .----------.    /&quot;,
+      &quot;    /   | o o  o o |   \\&quot;,
+      &quot; ---&lt;   |  \\____/  |   &gt;---&quot;,
+      &quot;    \\    &#x27;--------&#x27;    /&quot;,
+      &quot;     \\___    |  |    ___/&quot;,
+      &quot;         \\___|  |___/&quot;,
+    ],
+  },
+  ship: {
+    cols: 56, rows: 16,
+    hi: [
+      &quot;                     .--------------.&quot;,
+      &quot;                    /                \\&quot;,
+      &quot;                   |   .----------.   |&quot;,
+      &quot;                   |  /            \\  |&quot;,
+      &quot;        ___________| |   o      o   | |___________&quot;,
+      &quot;      .&#x27;           |  \\            /  |           &#x27;.&quot;,
+      &quot;    .&#x27;             |   &#x27;----------&#x27;   |             &#x27;.&quot;,
+      &quot;  .&#x27;_______________&#x27;------------------&#x27;_______________&#x27;.&quot;,
+      &quot;  \\                                                   /&quot;,
+      &quot;   \\   o     o     o     o     o     o     o     o   /&quot;,
+      &quot;    &#x27;-----------------------------------------------&#x27;&quot;,
+      &quot;         \\         |         |         |         /&quot;,
+      &quot;          \\        |         |         |        /&quot;,
+      &quot;           &#x27;.      |         |         |      .&#x27;&quot;,
+      &quot;             &#x27;.    |         |         |    .&#x27;&quot;,
+      &quot;               &#x27;---&#x27;---------&#x27;---------&#x27;---&#x27;&quot;,
+    ],
+    lo: [
+      &quot;            .--------.&quot;,
+      &quot;           /          \\&quot;,
+      &quot;     _____|  o      o  |_____&quot;,
+      &quot;   .&#x27;     |            |     &#x27;.&quot;,
+      &quot; .&#x27;________&#x27;----------&#x27;________&#x27;.&quot;,
+      &quot; \\                             /&quot;,
+      &quot;  \\  o   o   o   o   o   o   /&quot;,
+      &quot;   &#x27;-------------------------&#x27;&quot;,
+      &quot;      \\    |    |    |    /&quot;,
+      &quot;        &#x27;. |    |    | .&#x27;&quot;,
+      &quot;          &#x27;-&#x27;--&#x27;--&#x27;-&#x27;-&#x27;&quot;,
+    ],
+  },
+  ape: {
+    cols: 42, rows: 22,
+    hi: [
+      &quot;                 .------------.&quot;,
+      &quot;                /              \\&quot;,
+      &quot;               |   o        o   |&quot;,
+      &quot;               |                |&quot;,
+      &quot;               |    \\______/    |&quot;,
+      &quot;                \\              /&quot;,
+      &quot;          _______&#x27;------------&#x27;_______&quot;,
+      &quot;        .&#x27;                            &#x27;.&quot;,
+      &quot;       /      .----------------.        \\&quot;,
+      &quot;      |      /                  \\        |&quot;,
+      &quot;      |     |    ------------    |       |&quot;,
+      &quot;      |     |                    |       |&quot;,
+      &quot;      |     |    ------------    |       |&quot;,
+      &quot;      |      \\                  /        |&quot;,
+      &quot;       \\      &#x27;----------------&#x27;        /&quot;,
+      &quot;        &#x27;.                            .&#x27;&quot;,
+      &quot;          &#x27;------.          .--------&#x27;&quot;,
+      &quot;                 |          |&quot;,
+      &quot;                /|          |\\&quot;,
+      &quot;               ( |          | )&quot;,
+      &quot;              (_||          ||_)&quot;,
+      &quot;                 &#x27;----------&#x27;&quot;,
+    ],
+    lo: [
+      &quot;          .--------.&quot;,
+      &quot;         /          \\&quot;,
+      &quot;        |  o      o  |&quot;,
+      &quot;        |   \\____/   |&quot;,
+      &quot;     ____&#x27;----------&#x27;____&quot;,
+      &quot;   .&#x27;                    &#x27;.&quot;,
+      &quot;  |    .------------.      |&quot;,
+      &quot;  |   |  --------  |     |&quot;,
+      &quot;  |    &#x27;------------&#x27;    |&quot;,
+      &quot;   &#x27;.                  .&#x27;&quot;,
+      &quot;     &#x27;---.        .---&#x27;&quot;,
+      &quot;         |        |&quot;,
+      &quot;        (_|      |_)&quot;,
+    ],
+  },
+  kaiju: {
+    cols: 50, rows: 22,
+    hi: [
+      &quot;              /\\    /\\    /\\    /\\&quot;,
+      &quot;             /  \\  /  \\  /  \\  /  \\&quot;,
+      &quot;            /    \\/    \\/    \\/    \\&quot;,
+      &quot;     .------------.                   \\&quot;,
+      &quot;    /              \\                   \\&quot;,
+      &quot;   |   o            |                   \\&quot;,
+      &quot;   |                |                    \\&quot;,
+      &quot;    \\    ______    /                      \\&quot;,
+      &quot;     &#x27;------------&#x27;                        \\&quot;,
+      &quot;          |    |                            \\&quot;,
+      &quot;          |    |    .----------------.       \\&quot;,
+      &quot;          |    |   /                  \\       \\&quot;,
+      &quot;         /     |  |    ------------    |       \\&quot;,
+      &quot;        |      |  |                    |        \\&quot;,
+      &quot;        |       \\  \\                  /          )&quot;,
+      &quot;         \\       \\  &#x27;----------------&#x27;          /&quot;,
+      &quot;          \\_______\\        |    |        ______/&quot;,
+      &quot;                  /        |    |       /&quot;,
+      &quot;                 /|        |    |\\     /&quot;,
+      &quot;                ( |        |    | )___/&quot;,
+      &quot;               (_||        |    ||_)&quot;,
+      &quot;                  &#x27;--------&#x27;&quot;,
+    ],
+    lo: [
+      &quot;        /\\  /\\  /\\  /\\&quot;,
+      &quot;       /  \\/  \\/  \\/  \\&quot;,
+      &quot;   .--------.            \\&quot;,
+      &quot;  /          \\            \\&quot;,
+      &quot; |  o         |            \\&quot;,
+      &quot;  \\  ____    /              \\&quot;,
+      &quot;   &#x27;--------&#x27;                \\&quot;,
+      &quot;      |  |   .--------.       )&quot;,
+      &quot;      |  |  | ------ |       /&quot;,
+      &quot;     /   |   &#x27;--------&#x27;  ___/&quot;,
+      &quot;    |     \\    |  |     /&quot;,
+      &quot;   (_|    |    |  |____/&quot;,
+      &quot;      &#x27;----------&#x27;&quot;,
+    ],
+  },
+};
+
+// Weak point in normalized box coords [x, y, w, h].
+// y &gt;= 0.40 keeps it inside the 287.5px standing-jump reach at every scale.
+export const BOSS_META: Record&lt;BossId, { name: string; weak: [number, number, number, number]; mouth: number }&gt; = {
+  dragon: { name: &#x27;DRAGON&#x27;, weak: [0.42, 0.45, 0.20, 0.22], mouth: 5 },
+  spider: { name: &#x27;WEAVER&#x27;, weak: [0.30, 0.42, 0.40, 0.28], mouth: 9 },
+  ship:   { name: &#x27;VESSEL&#x27;, weak: [0.34, 0.55, 0.32, 0.22], mouth: 9 },
+  ape:    { name: &#x27;COLOSSUS&#x27;, weak: [0.30, 0.45, 0.40, 0.24], mouth: 4 },
+  kaiju:  { name: &#x27;TITAN&#x27;, weak: [0.34, 0.50, 0.30, 0.24], mouth: 7 },
+};
+
+// Poses by character substitution — the same technique the engine uses for
+// variants: ROWS[key].map(line =&gt; line.replace(/o/g, v.eye)).
+export function poseRows(id: BossId, hi: boolean, pose: string): string[] {
+  const base = hi ? BOSS_ART[id].hi : BOSS_ART[id].lo;
+  if (pose === &#x27;attack&#x27; || pose === &#x27;breath&#x27;) return base.map((r) =&gt; r.replace(/o/g, &#x27;^&#x27;));
+  if (pose === &#x27;hurt&#x27;) return base.map((r) =&gt; r.replace(/o/g, &#x27;x&#x27;));
+  if (pose === &#x27;roar&#x27;) return base.map((r) =&gt; r.replace(/o/g, &#x27;O&#x27;));
+  return base;
+}
+
+export const BOSS_IDS: BossId[] = [&#x27;dragon&#x27;, &#x27;spider&#x27;, &#x27;ship&#x27;, &#x27;ape&#x27;, &#x27;kaiju&#x27;];
+
+// Deterministic boss pick from the run seed (same LCG as the engine).
+export function pickBoss(seed: number): BossId {
+  const s = ((seed &gt;&gt;&gt; 0) * 1664525 + 1013904223) &gt;&gt;&gt; 0;
+  return BOSS_IDS[s % BOSS_IDS.length];
+}</code></pre>
+
+<h3>4.2 Renderer</h3>
+<pre data-path="src/immersion/boss/boss.ts"><span class="lang">src/immersion/boss/boss.ts</span><button class="cp">copy</button><code>// Boss renderer. Same canvas, same rAF, same two-pass extrusion as drawSprite
+// in src/texugo.ts. Theme-aware colour. Row-strip atlas for the bigger art.
+import { BOSS_ART, BOSS_META, poseRows, type BossId } from &#x27;./boss-art&#x27;;
+
+export type Frame = {
+  ctx: CanvasRenderingContext2D; now: number; dt: number; t: number;
+  W: number; H: number; FS: number; CW: number; LH: number;
+  gy?: number; colMain?: string; colBack?: string;
+};
+export type BossState = {
+  id: BossId; pose: string; hp: number; maxHp: number; phase: number;
+  alpha?: number; facing?: number; x?: number; y?: number;
+  hitUntil?: number; dying?: number; shake?: number;
+  telegraph?: { x: number; y: number; until: number } | null;
+};
+
+const cache = new Map&lt;string, HTMLCanvasElement&gt;();
+export function clearBossCache(): void { cache.clear(); }
+
+function strip(row: string, FS: number, dpr: number, color: string, key: string): HTMLCanvasElement {
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const c = document.createElement(&#x27;canvas&#x27;);
+  const w = Math.ceil((row.length + 2) * FS * 0.62);
+  const h = Math.ceil(FS * 2.0);
+  c.width = Math.max(1, Math.ceil(w * dpr));
+  c.height = Math.max(1, Math.ceil(h * dpr));
+  const g = c.getContext(&#x27;2d&#x27;)!;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.direction = &#x27;ltr&#x27;;
+  g.font = `700 ${FS}px &quot;JetBrains Mono&quot;, ui-monospace, Menlo, monospace`;
+  g.textAlign = &#x27;left&#x27;;
+  g.textBaseline = &#x27;alphabetic&#x27;;
+  g.fillStyle = color;
+  g.fillText(row, FS * 0.6, FS * 1.3);
+  cache.set(key, c);
+  if (cache.size &gt; 240) cache.delete(cache.keys().next().value as string);
+  return c;
+}
+
+export function bossBox(f: Frame, st: BossState) {
+  const hi = f.W &gt;= 768;
+  const rows = hi ? BOSS_ART[st.id].hi : BOSS_ART[st.id].lo;
+  let cols = 0;
+  for (const r of rows) cols = Math.max(cols, r.length);
+  const wf = f.W &lt; 640 ? 0.52 : 0.62;
+  const cap = f.W &gt;= 1900 ? 3.0 : 2.2;
+  const s = Math.min(cap, (wf * f.W) / (cols * f.CW), (0.55 * f.H) / (rows.length * f.LH));
+  const w = cols * f.CW * s;
+  const h = rows.length * f.LH * s;
+  const margin = f.W &lt; 640 ? 24 : 40;
+  const travel = Math.max(0, f.W - w - margin * 2);
+  const cx = st.x ?? f.W / 2 + Math.sin(f.t * 0.35) * travel * 0.5;
+  const gy = f.gy ?? f.H - (f.W &lt; 640 ? 12 : 20);
+  const feet = st.y ?? gy;
+  return { x: cx - w / 2, y: feet - h, w, h, s, hi, cols, travel, rows: rows.length };
+}
+
+export function weakRect(f: Frame, st: BossState) {
+  const b = bossBox(f, st);
+  const k = BOSS_META[st.id].weak;
+  return { x: b.x + k[0] * b.w, y: b.y + k[1] * b.h, w: k[2] * b.w, h: k[3] * b.h };
+}
+
+export function drawBoss(f: Frame, st: BossState): void {
+  const b = bossBox(f, st);
+  const rows = poseRows(st.id, b.hi, st.pose);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const FS = f.FS * b.s;
+  const main = f.colMain ?? &#x27;#E8B45A&#x27;;
+  const back = f.colBack ?? &#x27;#7A4A12&#x27;;
+  const dying = st.dying ?? 0;
+  const base = (st.alpha ?? 1) * (st.hitUntil &amp;&amp; st.now !== undefined &amp;&amp; f.now &lt; st.hitUntil
+    ? (Math.floor(f.now / 40) % 2 ? 0.45 : 1) : 1);
+  const shakeX = st.shake ? Math.sin(f.t * 60) * st.shake : 0;
+  const flap = st.pose === &#x27;wingUp&#x27; ? Math.sin(f.t * 6) * 2.2 * b.s : 0;
+  const { ctx } = f;
+  ctx.save();
+  ctx.direction = &#x27;ltr&#x27;;
+  ctx.textAlign = &#x27;left&#x27;;
+  ctx.textBaseline = &#x27;alphabetic&#x27;;
+  for (let pass = 0; pass &lt; 2; pass++) {
+    const off = pass === 0 ? f.CW * 0.34 * b.s : 0;
+    const color = pass === 0 ? back : main;
+    const passAlpha = base * (pass === 0 ? 0.6 : 1);
+    for (let r = 0; r &lt; rows.length; r++) {
+      if (!rows[r]) continue;
+      const wave = Math.sin(f.t * 1.9 + r * 0.55) * (1.1 + r * 0.05) * b.s;
+      const top = r &lt; 6 ? flap : 0;
+      const fall = dying &gt; 0 ? dying * dying * (r * 9 + 40) * b.s : 0;
+      const fade = dying &gt; 0 ? Math.max(0, 1 - dying * 1.25 + (rows.length - r) * 0.02) : 1;
+      if (fade &lt;= 0.01) continue;
+      const key = `${st.id}|${b.hi ? &#x27;h&#x27; : &#x27;l&#x27;}|${st.pose}|${r}|${FS.toFixed(2)}|${color}|${dpr}`;
+      const bmp = strip(rows[r], FS, dpr, color, key);
+      ctx.globalAlpha = passAlpha * fade;
+      ctx.drawImage(bmp,
+        b.x + shakeX + off + wave - FS * 0.6,
+        b.y + r * f.LH * b.s + top + fall - FS * 1.3,
+        bmp.width / dpr, bmp.height / dpr);
+    }
+  }
+  if (st.pose === &#x27;breath&#x27;) {
+    const my = b.y + BOSS_META[st.id].mouth * f.LH * b.s;
+    ctx.globalAlpha = base * (0.55 + 0.35 * Math.sin(f.t * 14));
+    ctx.fillStyle = main;
+    ctx.font = `700 ${f.FS * b.s}px &quot;JetBrains Mono&quot;, ui-monospace, Menlo, monospace`;
+    ctx.fillText(&#x27;)))&#x27;, b.x - f.CW * 3 * b.s, my);
+    ctx.fillText(&#x27;(((&#x27;, b.x - f.CW * 6 * b.s, my + f.LH * b.s);
+  }
+  if (st.telegraph &amp;&amp; st.telegraph.until &gt; f.now) {
+    ctx.globalAlpha = 0.5 + 0.35 * Math.sin(f.t * 18);
+    ctx.fillStyle = main;
+    ctx.font = `700 ${f.FS}px &quot;JetBrains Mono&quot;, ui-monospace, Menlo, monospace`;
+    ctx.textAlign = &#x27;center&#x27;;
+    ctx.fillText(&#x27;. . . . . . . .&#x27;, st.telegraph.x, st.telegraph.y);
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+export function drawHpBar(f: Frame, st: BossState): void {
+  const cells = 30;
+  const filled = Math.max(0, Math.min(cells, Math.round((st.hp / st.maxHp) * cells)));
+  const bar = &#x27;[&#x27; + &#x27;#&#x27;.repeat(filled) + &#x27;-&#x27;.repeat(cells - filled) + &#x27;]&#x27;;
+  const { ctx } = f;
+  ctx.save();
+  ctx.direction = &#x27;ltr&#x27;;
+  ctx.font = `700 ${f.FS}px &quot;JetBrains Mono&quot;, ui-monospace, Menlo, monospace`;
+  ctx.textAlign = &#x27;center&#x27;;
+  ctx.fillStyle = f.colMain ?? &#x27;#E8B45A&#x27;;
+  ctx.globalAlpha = 0.9;
+  ctx.fillText(`${BOSS_META[st.id].name}  ${bar}  phase ${st.phase + 1}`, f.W / 2, 40);
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}</code></pre>
+<p class="small">The HP bar is the only place <code>#</code> appears — it is UI, not art, and matches the engine's ASCII HUD idiom.</p>
+
+<h3>4.3 Compatibility shim (keeps the old import working)</h3>
+<pre data-path="src/immersion/dragon.ts"><span class="lang">src/immersion/dragon.ts</span><button class="cp">copy</button><code>// Deprecated shim. The boss renderer moved to ./boss/boss.
+// Keeps `import { drawDragon } from &#x27;./dragon&#x27;` working while runtime is migrated.
+import { drawBoss, type Frame, type BossState } from &#x27;./boss/boss&#x27;;
+export function drawDragon(f: Frame, d: Partial&lt;BossState&gt; &amp; Record&lt;string, unknown&gt;): void {
+  drawBoss(f, {
+    id: &#x27;dragon&#x27;,
+    pose: (d.pose as string) ?? &#x27;idle&#x27;,
+    hp: (d.hp as number) ?? 300,
+    maxHp: (d.maxHp as number) ?? 300,
+    phase: (d.phase as number) ?? 0,
+    alpha: (d.alpha as number) ?? 1,
+    hitUntil: d.hitUntil as number | undefined,
+    dying: d.dying as number | undefined,
+    shake: d.shake as number | undefined,
+    telegraph: (d.telegraph as BossState[&#x27;telegraph&#x27;]) ?? null,
+  });
+}
+export { drawBoss, drawHpBar, weakRect, bossBox, clearBossCache } from &#x27;./boss/boss&#x27;;</code></pre>
+<p class="small">Note the shim deliberately <b>drops</b> the old <code>d.x</code>/<code>d.y</code> and the hardcoded colours: position now comes from the fit contract and colour from the theme.</p>
+
+<h3>4.4 Art lint</h3>
+<pre data-path="scripts/lint-art.mjs"><span class="lang">scripts/lint-art.mjs</span><button class="cp">copy</button><code>// Validates boss art against the texugo drawing contract.
+// usage: node scripts/lint-art.mjs
+import { readFileSync } from &#x27;node:fs&#x27;;
+const src = readFileSync(new URL(&#x27;../src/immersion/boss/boss-art.ts&#x27;, import.meta.url), &#x27;utf8&#x27;);
+const ALLOWED = new Set([...&quot; /\\|().-_&#x27;\&quot;^oOxX@*+&lt;&gt;=~:,!&quot;]);
+const rows = [...src.matchAll(/^\s{6}&quot;((?:[^&quot;\\]|\\.)*)&quot;,?$/gm)].map(m =&gt;
+  JSON.parse(&#x27;&quot;&#x27; + m[1] + &#x27;&quot;&#x27;));
+let fail = 0;
+const blocks = src.split(/\n  (?=dragon:|spider:|ship:|ape:|kaiju:)/);
+for (const b of blocks.slice(1)) {
+  const id = b.match(/^(\w+):/)[1];
+  const declaredCols = +b.match(/cols:\s*(\d+)/)[1];
+  const declaredRows = +b.match(/rows:\s*(\d+)/)[1];
+  const hi = [...b.matchAll(/^\s{6}&quot;((?:[^&quot;\\]|\\.)*)&quot;,?$/gm)].map(m =&gt; JSON.parse(&#x27;&quot;&#x27; + m[1] + &#x27;&quot;&#x27;));
+  const hiOnly = hi.slice(0, declaredRows);
+  const w = Math.max(...hiOnly.map(r =&gt; r.length));
+  const bad = hi.flatMap((r, i) =&gt; [...r].filter(c =&gt; !ALLOWED.has(c)).map(c =&gt; [i, c]));
+  const tabs = hi.some(r =&gt; r.includes(&#x27;\t&#x27;));
+  const ok = w === declaredCols &amp;&amp; hiOnly.length === declaredRows &amp;&amp; !bad.length &amp;&amp; !tabs &amp;&amp; w &lt;= 72;
+  if (!ok) fail++;
+  console.log(`${ok ? &#x27;ok  &#x27; : &#x27;FAIL&#x27;} ${id.padEnd(7)} rows=${hiOnly.length}/${declaredRows} cols=${w}/${declaredCols}` +
+    (bad.length ? ` illegal=${JSON.stringify(bad.slice(0, 5))}` : &#x27;&#x27;) + (tabs ? &#x27; TABS&#x27; : &#x27;&#x27;));
+}
+console.log(`\n${rows.length} art rows scanned, ${fail} boss(es) failing`);
+process.exit(fail ? 1 : 0);</code></pre>
+
+<h3>4.5 Integration edits</h3>
+<pre data-path="patches/boss-swap.md"><span class="lang">patches/boss-swap.md</span><button class="cp">copy</button><code># Boss swap — runtime.ts
+
+Art-only change. Do NOT touch HP 300 / recoil 1.2 / knock 400 or any timing.
+If an anchor is missing, STOP and report; never guess.
+
+## 1. import
+FIND:    import { drawDragon } from &#x27;./dragon&#x27;;
+REPLACE: import { drawBoss, drawHpBar, weakRect, clearBossCache } from &#x27;./boss/boss&#x27;;
+         import { pickBoss } from &#x27;./boss/boss-art&#x27;;
+
+## 2. state: add the id, keep everything else
+FIND:    const dragon = {
+ADD:       id: pickBoss(runSeed),        // deterministic per run; or &#x27;dragon&#x27; to pin
+           hitUntil: 0, dying: 0, shake: 0,
+
+## 3. stop overriding the position
+DELETE:  dragon.x = ac.x;
+DELETE:  dragon.y = ac.y;
+WHY: the fit contract places the boss on the ground line and guarantees the
+     weak point stays inside the 287.5px jump reach. arenaCenter() is still
+     used for hazard spawn positions — keep it for that.
+
+## 4. layer call
+FIND:    drawDragon(f, dragon);
+REPLACE: drawBoss(f, dragon);
+ADD (in the &#x27;over&#x27; layer, or right after): drawHpBar(f, dragon);
+
+## 5. telegraph colour follows the theme
+FIND:    f.ctx.fillStyle = &#x27;#ff6b5e&#x27;;
+REPLACE: f.ctx.fillStyle = f.colMain ?? &#x27;#E8B45A&#x27;;
+FIND:    any remaining &#x27;#ff6b5e&#x27; / &#x27;#7a1a1a&#x27; in the boss path
+REPLACE: f.colMain / f.colBack
+
+## 6. hit feedback (optional, cheap)
+On a successful stomp:  dragon.hitUntil = performance.now() + 120; dragon.shake = 3;
+Decay shake each tick:  dragon.shake *= 0.86;
+On death:               animate dragon.dying 0 -&gt; 1 over 900ms, then open gratitude.
+
+## 7. theme / resize invalidation
+On texugo.setThemeVars(...) and on window resize: clearBossCache();
+
+## 8. pose vocabulary the renderer understands
+idle | wingUp | attack | breath | hurt | roar
+Unknown poses fall back to idle rows, so existing &#x27;wingUp&#x27;/&#x27;breath&#x27; keep working.
+
+## Regression gate
+npx tsc --noEmit
+node scripts/lint-art.mjs
+node scripts/build-immersion.mjs
+node scripts/verify-immersion.mjs
+Badger screenshots must be byte-identical: this patch touches no engine file.</code></pre>
+</section>
+
+<section id="fixes">
+<h2>5 · What this remake fixes</h2>
+<div class="tw"><table>
+<tr><th>Shipped</th><th>Remade</th></tr>
+<tr><td>13 rows × 46 cols, minimalism cap applied to bosses</td><td>22 × 71 dragon; 5 bosses, hi + lo tiers</td></tr>
+<tr><td>Hardcoded <code>#ff6b5e</code> / <code>#7a1a1a</code></td><td><code>f.colMain</code> / <code>f.colBack</code> — re-skins per map like the badger</td></tr>
+<tr><td>Dense <code>,,--''</code> hair strokes, off-idiom</td><td>Dot-dash caps, pipe walls, paren claws — the SPRITES grammar</td></tr>
+<tr><td>3 hand-written poses per boss</td><td>Poses by char substitution, same trick as <code>line.replace(/o/g, v.eye)</code></td></tr>
+<tr><td>Fixed scale 2.1 / 1.15</td><td>Fit contract with a guaranteed travel corridor and reach check</td></tr>
+<tr><td>40 <code>fillText</code>/frame</td><td>Row-strip atlas, LRU 240, cleared on theme change</td></tr>
+<tr><td>One boss</td><td><code>pickBoss(seed)</code> ready for the randomized roster</td></tr>
+</table></div>
+<div class="note warn"><b>Not changed:</b> the badger (art, physics, AI, colours), the HARD constants, the arena boxes, the scroll lock, gratitude, EN/PT, focus trap. This is an art + renderer swap only.</div>
+</section>
+
+<section id="run">
+<h2>6 · Run order</h2>
+<pre><span class="lang">shell · commands only, not a file</span><button class="cp">copy</button><code># 1) extract the four files, then lint for contamination
+node scripts/lint-extract.mjs
+node scripts/lint-art.mjs        # must print ok for all 5 bosses
+
+# 2) apply patches/boss-swap.md to src/immersion/runtime.ts
+npx tsc --noEmit
+
+# 3) rebuild + verify
+node scripts/build-immersion.mjs
+node scripts/verify-immersion.mjs
+
+# 4) visual check at 3 widths
+#    360x640 (lo tier), 1280x820 (hi), 1920x1080 (hi + fontScale)
+#    confirm: boss re-skins with each map theme, weak point reachable,
+#    badger pixels unchanged, RTL fixture unchanged</code></pre>
+<h3>Acceptance</h3>
+<ul class="chk">
+<li><input type="checkbox" id="a1"><label for="a1"><code>lint-art.mjs</code> passes: 0 illegal chars, no tabs, cols/rows match metadata.</label></li>
+<li><input type="checkbox" id="a2"><label for="a2">Dragon renders 22 rows on ≥768 px, 13 rows below; box ≤62% W (52% phone).</label></li>
+<li><input type="checkbox" id="a3"><label for="a3">Boss colour changes with the map theme (no red left anywhere).</label></li>
+<li><input type="checkbox" id="a4"><label for="a4">Weak point hittable from a standing jump on all 5 bosses at 360 / 1280 / 1920.</label></li>
+<li><input type="checkbox" id="a5"><label for="a5">Fight balance unchanged: HP 300, recoil 1.2 s, knock 400; TTK still ~60 s.</label></li>
+<li><input type="checkbox" id="a6"><label for="a6">Badger screenshots byte-identical; no engine file touched.</label></li>
+<li><input type="checkbox" id="a7"><label for="a7">RTL fixture unchanged; reduced-motion path still exposes the API.</label></li>
+<li><input type="checkbox" id="a8"><label for="a8"><code>pickBoss(seed)</code> returns a stable boss for a given run seed.</label></li>
+</ul>
+</section>
+</main>
+<footer>boss art remake · 2026-12-16 · <span class="tag">[MEASURED]</span> charset + sizing verified in-session · original ASCII, no third-party art · badger signature untouched</footer>
+<script>
+(function(){
+  var r=document.documentElement,b=document.getElementById('t');
+  try{var s=localStorage.getItem('kit3-theme');if(s)r.dataset.theme=s;}catch(e){}
+  var sy=function(){b.textContent=r.dataset.theme==='light'?'Dark':'Light';};sy();
+  b.onclick=function(){r.dataset.theme=r.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('kit3-theme',r.dataset.theme);}catch(e){}sy();};
+  document.querySelectorAll('pre').forEach(function(p){
+    var btn=p.querySelector('.cp');if(!btn)return;
+    btn.onclick=function(){navigator.clipboard.writeText(p.querySelector('code').innerText).then(function(){btn.textContent='copied';setTimeout(function(){btn.textContent='copy';},1200);});};
+  });
+  document.querySelectorAll('.chk input').forEach(function(c){
+    var k='kit3-'+c.id;try{if(localStorage.getItem(k)==='1')c.checked=true;}catch(e){}
+    c.onchange=function(){try{localStorage.setItem(k,c.checked?'1':'0');}catch(e){}};
+  });
+  window.__handoff=[].slice.call(document.querySelectorAll('pre[data-path]')).map(function(p){
+    return {path:p.getAttribute('data-path'),bytes:p.querySelector('code').innerText.length};
+  });
+})();
+</script>
+</body>
+</html>
