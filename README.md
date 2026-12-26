@@ -72,13 +72,6 @@ An English-language exhibit about mirrors, time, and perception. You walk into a
 
 <img src="assets/digital-spiral-chamber.svg" width="720" alt="Digital Spiral Chamber — a steel spiral mirror chamber inside a point-cloud room, with an amber highlight travelling along the spiral">
 
-## How OLYMPUS works
-
-1. **Plan.** An agent turns the project into a frozen execution plan with acceptance criteria and quality gates.
-2. **Dispatch.** Specialist agents receive signed tasks and run in parallel waves.
-3. **Execute.** Each agent delivers a self-contained artifact, and the spine verifies it deterministically before the next step.
-4. **Remember.** Results go back into the vault, so the next run starts from what the previous one proved.
-
 ## Languages
 
 | Language | Level | Where it shows |
