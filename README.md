@@ -60,7 +60,7 @@ Private · team hub
 
 A private portal for the HOLY FLIP collective. Each project gets a living GDD, dated decisions, documents, a flow map, and a live workspace with chat, calls, and boards. Laboratório π is the game project; the portal is the team's other project. Access is invite-only.
 
-<img src="assets/holyflip-selo.svg" width="720" alt="HOLY FLIP — a pink and amber seal spins around π while a glyph skateboard flips, beside the HOLY FLIP title and the GDD, DOCS, FLOW and WORKSPACE chips">
+<img src="assets/holyflip-selo.svg" width="720" alt="HOLY FLIP — a circular seal with π and a small skateboard beside four module cards (GDD, DOCS, FLOW, WORKSPACE) that light up in sequence">
 
 ### Digital Spiral Chamber
 
