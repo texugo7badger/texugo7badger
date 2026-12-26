@@ -1,0 +1,32 @@
+{
+  "donate": {
+    "channels": [
+      {
+        "id": "livepix",
+        "primary": true,
+        "labelPt": "PIX via Livepix",
+        "labelEn": "PIX via Livepix",
+        "url": "https://livepix.gg/texugo7badger"
+      },
+      {
+        "id": "kofi",
+        "primary": false,
+        "labelPt": "Ko-fi",
+        "labelEn": "Ko-fi",
+        "url": "https://ko-fi.com/texugo7badger"
+      }
+    ],
+    "title": {
+      "pt": "Se o trabalho te ajuda, apoie.",
+      "en": "If this work helps you, support it."
+    },
+    "body": {
+      "pt": "Doação direta, sem assinatura e sem intermediário. O valor vai inteiro para o trabalho.",
+      "en": "A direct donation — no subscription, no middleman. The value goes straight to the work."
+    },
+    "fineprint": {
+      "pt": "Links externos canônicos. Nenhum rastreador, nenhum cookie.",
+      "en": "Canonical external links. No trackers, no cookies."
+    }
+  }
+}

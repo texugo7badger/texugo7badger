@@ -1,0 +1,11 @@
+{
+  "name": "texugo-profile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-projects.mjs --write",
+    "check": "node scripts/sync-projects.mjs --check",
+    "privacy": "node scripts/sync-projects.mjs --privacy-scan",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

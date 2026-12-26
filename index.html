@@ -120,7 +120,7 @@
             <a class="btn btn-ghost" href="https://github.com/texugo7badger" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
           </div>
           <dl class="hero-meta">
-            <div><dt>Projetos</dt><dd>5, sendo 2 com código público</dd></div>
+            <div><dt>Projetos</dt><dd><!-- count:start -->7, sendo 2 com código público<!-- count:end --></dd></div>
             <div><dt>Base</dt><dd>Brasil · 7badger</dd></div>
             <div><dt>Foco</dt><dd>agentes, dados e interface</dd></div>
           </dl>
@@ -136,13 +136,14 @@
       </figure>
     </section>
 
-    <section id="trabalho" class="work wrap" aria-labelledby="work-title">
+    <section id="trabalho" class="work wrap" aria-labelledby="work-title" data-updated="2026-12-26">
       <header class="section-head">
         <p class="kicker">01 / trabalho</p>
-        <h2 id="work-title">Cinco projetos. Cada um com seu próprio artefato.</h2>
-        <p class="section-note">Nada de mockup genérico: cada projeto abaixo tem um SVG animado que representa o trabalho de verdade. Link de repositório só onde o código é público.</p>
+        <h2 id="work-title">Sete projetos. Cada um com seu próprio artefato.</h2>
+        <p class="section-note">Sete projetos, cada um com um SVG animado que mostra como funciona. Link de repositório só onde o código é público.</p>
       </header>
 
+      <!-- projects:start -->
       <div class="project-grid">
         <article class="project project-olympus">
           <div class="project-top">
@@ -202,16 +203,47 @@
 
         <article class="project project-mirante">
           <div class="project-top">
-            <p class="project-meta">privado · TypeScript</p>
+            <p class="project-meta">privado · educação</p>
             <h3>mirante</h3>
             <p class="project-desc">Suíte de IA para professores da rede pública brasileira: questões alinhadas à BNCC, gabaritos comentados, distratores pedagógicos, planos de aula em PDF e um radar de aprendizagem por habilidade.</p>
-            <p class="project-note">Local-first. Uma regra acima de todas: <em>a IA apoia o professor e nunca o substitui.</em></p>
+            <p class="project-note">Local-first. Uma regra acima de todas: a IA apoia o professor e nunca o substitui.</p>
           </div>
           <figure>
             <img src="/assets/pt-br/mirante-radar.svg" width="480" height="270" loading="lazy" alt="mirante: radar de quatro anéis varre a BNCC enquanto cinco habilidades acendem em âmbar.">
           </figure>
         </article>
+
+        <article class="project project-holyflip">
+          <div class="project-top">
+            <p class="project-meta">privado · time</p>
+            <h3>HOLY FLIP</h3>
+            <p class="project-desc">Portal privado do coletivo HOLY FLIP: GDD vivo, documentos, fluxograma e workspace ao vivo por projeto. O Laboratório π é o projeto do jogo; o portal é o outro projeto do time.</p>
+            <p class="project-note">Cada projeto tem seu próprio GDD, decisões datadas e histórico. O time entra por convite e acompanha tudo em um só lugar.</p>
+            <p class="project-links">
+              <a href="https://holyflip.7badger.com" target="_blank" rel="noopener">Site <span aria-hidden="true">↗</span></a>
+            </p>
+          </div>
+          <figure>
+            <img src="/assets/pt-br/holyflip-selo.svg" width="720" height="360" loading="lazy" alt="HOLY FLIP: um selo circular rosa e âmbar gira ao redor do símbolo π enquanto um skate de glifos dá um flip; ao lado, o título HOLY FLIP e os chips GDD, DOCS, FLUXO e WORKSPACE acendem em sequência.">
+          </figure>
+        </article>
+
+        <article class="project project-digital-spiral-chamber">
+          <div class="project-top">
+            <p class="project-meta">privado · exposição digital</p>
+            <h3>Digital Spiral Chamber</h3>
+            <p class="project-desc">Exposição digital em inglês sobre espelhos, tempo e percepção: uma sala em nuvem de pontos, uma câmara de espelhos em espiral de alumínio, check-ins de emoção e um relatório anônimo que fica só na memória da página.</p>
+            <p class="project-note">Sem cookies, sem analytics, sem upload: a experiência acontece no navegador e o visitante decide o que fazer com o próprio relatório.</p>
+            <p class="project-links">
+              <a href="https://digital-spiral-chamber.7badger.com" target="_blank" rel="noopener">Site <span aria-hidden="true">↗</span></a>
+            </p>
+          </div>
+          <figure>
+            <img src="/assets/pt-br/digital-spiral-chamber.svg" width="720" height="360" loading="lazy" alt="Digital Spiral Chamber: uma câmara de espelho em espiral de aço dentro de uma sala em nuvem de pontos; um brilho âmbar percorre a espiral enquanto o ponto observador pulsa e os pontos cintilam.">
+          </figure>
+        </article>
       </div>
+      <!-- projects:end -->
     </section>
 
     <section id="olympus" class="method wrap" aria-labelledby="method-title">
@@ -250,30 +282,46 @@
         <table>
           <thead><tr><th scope="col">Linguagem</th><th scope="col">Nível</th><th scope="col">Onde aparece</th></tr></thead>
           <tbody>
-            <tr><th scope="row">TypeScript</th><td>produção</td><td>OLYMPUS, SubAlchemy, aime+, mirante, interface do site 7badger</td></tr>
-            <tr><th scope="row">JavaScript</th><td>produção</td><td>runtime do site 7badger: canvas, tooling de build e interações de navegador</td></tr>
-            <tr><th scope="row">Docker</th><td>produção</td><td>imagens multi-stage e deploy com Traefik para a lane dinâmica do 7badger</td></tr>
+            <tr><th scope="row">TypeScript</th><td>produção</td><td>OLYMPUS, SubAlchemy e a interface deste site</td></tr>
+            <tr><th scope="row">JavaScript</th><td>produção</td><td>runtime deste site: canvas, tooling de build e interações de navegador</td></tr>
+            <tr><th scope="row">Docker</th><td>produção</td><td>imagens multi-stage e deploy para a infraestrutura do estúdio</td></tr>
             <tr><th scope="row">CSS</th><td>produção</td><td>design system token-first, camadas graphite e um único acento âmbar</td></tr>
-            <tr><th scope="row">Rust</th><td>domínio</td><td>servidor web axum do 7badger, com fmt, clippy e testes travados no CI</td></tr>
-            <tr><th scope="row">SQL</th><td>domínio</td><td>dados do aime+ em SQLite; schema Postgres para sistemas do estúdio</td></tr>
+            <tr><th scope="row">Rust</th><td>domínio</td><td>serviços de backend do estúdio, com fmt, clippy e testes travados no CI</td></tr>
+            <tr><th scope="row">SQL</th><td>domínio</td><td>camada de dados de produtos próprios e sistemas do estúdio</td></tr>
             <tr><th scope="row">Python</th><td>estudo</td><td>automação e experimentos; ainda não em trabalho entregue</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
+    <section id="apoie" class="wrap donate" aria-labelledby="apoie-title">
+      <!-- donate:start -->
+      <div class="donate-mark" aria-hidden="true"><svg viewBox="0 0 16 16" width="64" height="64" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="3" y="6" width="10" height="1"/><rect x="3" y="7" width="1" height="7"/><rect x="12" y="7" width="1" height="7"/><rect x="4" y="14" width="8" height="1"/></g><g fill="var(--amber)"><rect x="7" y="1" width="2" height="1"/><rect x="6" y="2" width="4" height="1"/><rect x="6" y="3" width="4" height="1"/><rect x="7" y="4" width="2" height="1"/><rect x="7" y="8" width="2" height="1"/><rect x="6" y="12" width="4" height="1"/></g></svg></div>
+      <h2 id="apoie-title">Se o trabalho te ajuda, apoie.</h2>
+      <p class="lead">Doação direta, sem assinatura e sem intermediário. O valor vai inteiro para o trabalho.</p>
+      <div class="donate-actions">
+        <a class="btn btn-primary" href="https://livepix.gg/texugo7badger" target="_blank" rel="noopener noreferrer">PIX via Livepix <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost" href="https://ko-fi.com/texugo7badger" target="_blank" rel="noopener noreferrer">Ko-fi <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="mono-note">Links externos canônicos. Nenhum rastreador, nenhum cookie.</p>
+      <!-- donate:end -->
+    </section>
+
     <section id="contato" class="contact wrap" aria-labelledby="contact-title">
       <div class="contact-panel">
         <div>
-          <p class="kicker">04 / contato</p>
+          <p class="kicker">05 / contato</p>
           <h2 id="contact-title">Vamos construir algo que dure.</h2>
           <p class="lead">Se o problema é real e o sistema precisa continuar de pé depois da entrega, a conversa começa pelo que já existe — não por uma promessa.</p>
         </div>
         <div class="contact-links">
+          <a href="#apoie"><span>Apoie</span><span aria-hidden="true">↗</span></a>
           <a href="https://github.com/texugo7badger" target="_blank" rel="noopener"><span>GitHub</span><span aria-hidden="true">↗</span></a>
           <a href="https://7badger.com" target="_blank" rel="noopener"><span>7badger.com</span><span aria-hidden="true">↗</span></a>
           <a href="https://subalchemy.7badger.com" target="_blank" rel="noopener"><span>SubAlchemy</span><span aria-hidden="true">↗</span></a>
           <a href="https://olympus.7badger.com" target="_blank" rel="noopener"><span>OLYMPUS</span><span aria-hidden="true">↗</span></a>
+          <a href="https://holyflip.7badger.com" target="_blank" rel="noopener"><span>HOLY FLIP</span><span aria-hidden="true">↗</span></a>
+          <a href="https://digital-spiral-chamber.7badger.com" target="_blank" rel="noopener"><span>Digital Spiral Chamber</span><span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>

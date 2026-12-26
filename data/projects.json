@@ -1,0 +1,275 @@
+{
+  "updated": "2026-12-26",
+  "projects": [
+    {
+      "slug": "olympus",
+      "name": "OLYMPUS",
+      "visibility": "public",
+      "kind": "project",
+      "order": 1,
+      "meta": {
+        "pt": "público · AGPL-3.0 · TypeScript",
+        "en": "public · AGPL-3.0 · TypeScript"
+      },
+      "summary": {
+        "pt": "Workspace multiagente com dez deuses: planeja, despacha e verifica projetos de verdade, em hops curtos e auditáveis.",
+        "en": "A ten-god multi-agent workspace: it plans, dispatches, and verifies real projects in short, auditable hops."
+      },
+      "note": {
+        "pt": "Tudo que o OLYMPUS faz, eu faço também. Ele é orgânico, vivo, sempre atualizado — e sempre gratuito.",
+        "en": "Everything OLYMPUS does, I do too. It is organic, alive, always up to date — and always free."
+      },
+      "links": [
+        {
+          "labelPt": "Repositório",
+          "labelEn": "Repository",
+          "url": "https://github.com/texugo7badger/OLYMPUS"
+        },
+        {
+          "labelPt": "Site",
+          "labelEn": "Site",
+          "url": "https://olympus.7badger.com"
+        }
+      ],
+      "figure": {
+        "src": {
+          "pt": "/assets/pt-br/olympus-flow.svg",
+          "en": "/assets/olympus-flow.svg"
+        },
+        "alt": {
+          "pt": "Pipeline do OLYMPUS: um projeto entra, três deuses assumem, hops paralelos rodam, a verificação fecha e o resultado é arquivado no vault.",
+          "en": "OLYMPUS pipeline: a project enters, three gods take over, parallel hops run, verification closes, and the result is archived in the vault."
+        },
+        "width": 720,
+        "height": 220
+      },
+      "stack": [
+        "TypeScript",
+        "Electron",
+        "Next.js"
+      ]
+    },
+    {
+      "slug": "7badger",
+      "name": "7badger",
+      "visibility": "private",
+      "kind": "studio",
+      "order": 2,
+      "meta": {
+        "pt": "privado · estúdio",
+        "en": "private · studio"
+      },
+      "summary": {
+        "pt": "A casa de software e automações: sistemas sob medida, agentes de IA para atendimento e suporte, e pipelines de leads, clientes e operações.",
+        "en": "The software and automation house: custom systems, AI agents for support and service, and pipelines for leads, customers, and operations."
+      },
+      "links": [
+        {
+          "labelPt": "7badger.com",
+          "labelEn": "7badger.com",
+          "url": "https://7badger.com"
+        }
+      ],
+      "services": [
+        {
+          "name": "Faro",
+          "pt": "atendimento",
+          "en": "customer service"
+        },
+        {
+          "name": "Guarda",
+          "pt": "suporte",
+          "en": "support"
+        },
+        {
+          "name": "Toca",
+          "pt": "operações",
+          "en": "operations"
+        }
+      ]
+    },
+    {
+      "slug": "aime",
+      "name": "aime+",
+      "visibility": "private",
+      "kind": "project",
+      "order": 3,
+      "meta": {
+        "pt": "privado · produto próprio",
+        "en": "private · own product"
+      },
+      "summary": {
+        "pt": "App de descoberta de anime: um deck de swipe que molda um perfil de gosto vivo e um orçamento de energia que decide quando é hora de parar de assistir.",
+        "en": "Anime discovery app: a swipe deck that shapes a living taste profile and an energy budget that decides when it is time to stop watching."
+      },
+      "note": {
+        "pt": "Auth própria e camada de dados própria — sem provedor de identidade de terceiros.",
+        "en": "Its own auth and its own data layer — no third-party identity provider."
+      },
+      "links": [],
+      "figure": {
+        "src": {
+          "pt": "/assets/pt-br/aime-deck.svg",
+          "en": "/assets/aime-deck.svg"
+        },
+        "alt": {
+          "pt": "aime+: três cartas de descoberta deslizam em loop enquanto o medidor de perfil de gosto sobe até 87%.",
+          "en": "aime+: three discovery cards slide in a loop while the taste profile meter climbs to 87%."
+        },
+        "width": 480,
+        "height": 220
+      }
+    },
+    {
+      "slug": "subalchemy",
+      "name": "SubAlchemy",
+      "visibility": "public",
+      "kind": "project",
+      "order": 4,
+      "meta": {
+        "pt": "público · MIT · Bun + TypeScript",
+        "en": "public · MIT · Bun + TypeScript"
+      },
+      "summary": {
+        "pt": "Addon universal de legendas para Stremio. Cinco fontes, conversão de VTT, ASS, SSA, ZIP, XZ e GZ em SRT limpo na hora, com cabeçalhos seguros para TV.",
+        "en": "A universal subtitle addon for Stremio. Five sources, on-the-fly conversion of VTT, ASS, SSA, ZIP, XZ, and GZ into clean SRT, with TV-safe headers."
+      },
+      "links": [
+        {
+          "labelPt": "Repositório",
+          "labelEn": "Repository",
+          "url": "https://github.com/texugo7badger/subalchemy"
+        },
+        {
+          "labelPt": "Landing",
+          "labelEn": "Landing",
+          "url": "https://subalchemy.7badger.com"
+        }
+      ],
+      "figure": {
+        "src": {
+          "pt": "/assets/pt-br/subalchemy-cc.svg",
+          "en": "/assets/subalchemy-cc.svg"
+        },
+        "alt": {
+          "pt": "SubAlchemy: selo CC pulsando enquanto barras de legenda digitam dentro de um frame seguro para TV.",
+          "en": "SubAlchemy: a CC badge pulses while subtitle bars type inside a TV-safe frame."
+        },
+        "width": 480,
+        "height": 270
+      },
+      "stack": [
+        "Bun",
+        "TypeScript"
+      ]
+    },
+    {
+      "slug": "mirante",
+      "name": "mirante",
+      "visibility": "private",
+      "kind": "project",
+      "order": 5,
+      "meta": {
+        "pt": "privado · educação",
+        "en": "private · education"
+      },
+      "summary": {
+        "pt": "Suíte de IA para professores da rede pública brasileira: questões alinhadas à BNCC, gabaritos comentados, distratores pedagógicos, planos de aula em PDF e um radar de aprendizagem por habilidade.",
+        "en": "An AI suite for Brazilian public-school teachers: BNCC-aligned questions, annotated answer keys, pedagogical distractors, exportable lesson plans, and a learning radar by skill."
+      },
+      "note": {
+        "pt": "Local-first. Uma regra acima de todas: a IA apoia o professor e nunca o substitui.",
+        "en": "Local-first. One rule above all: AI supports the teacher and never replaces them."
+      },
+      "links": [],
+      "figure": {
+        "src": {
+          "pt": "/assets/pt-br/mirante-radar.svg",
+          "en": "/assets/mirante-radar.svg"
+        },
+        "alt": {
+          "pt": "mirante: radar de quatro anéis varre a BNCC enquanto cinco habilidades acendem em âmbar.",
+          "en": "mirante: a four-ring radar sweeps the BNCC while five skills light up in amber."
+        },
+        "width": 480,
+        "height": 270
+      }
+    },
+    {
+      "slug": "holyflip",
+      "name": "HOLY FLIP",
+      "visibility": "private",
+      "kind": "project",
+      "order": 6,
+      "meta": {
+        "pt": "privado · time",
+        "en": "private · team"
+      },
+      "summary": {
+        "pt": "Portal privado do coletivo HOLY FLIP: GDD vivo, documentos, fluxograma e workspace ao vivo por projeto. O Laboratório π é o projeto do jogo; o portal é o outro projeto do time.",
+        "en": "Private portal for the HOLY FLIP collective: a living GDD, documents, a flow map and a live workspace for each project. Laboratório π is the game project; the portal is the team's other project."
+      },
+      "note": {
+        "pt": "Cada projeto tem seu próprio GDD, decisões datadas e histórico. O time entra por convite e acompanha tudo em um só lugar.",
+        "en": "Each project has its own GDD, dated decisions and history. The team joins by invite and follows everything in one place."
+      },
+      "links": [
+        {
+          "labelPt": "Site",
+          "labelEn": "Site",
+          "url": "https://holyflip.7badger.com"
+        }
+      ],
+      "figure": {
+        "src": {
+          "pt": "/assets/pt-br/holyflip-selo.svg",
+          "en": "/assets/holyflip-selo.svg"
+        },
+        "alt": {
+          "pt": "HOLY FLIP: um selo circular rosa e âmbar gira ao redor do símbolo π enquanto um skate de glifos dá um flip; ao lado, o título HOLY FLIP e os chips GDD, DOCS, FLUXO e WORKSPACE acendem em sequência.",
+          "en": "HOLY FLIP: a pink and amber circular seal spins around the π symbol while a glyph skateboard flips; beside it, the HOLY FLIP title and the GDD, DOCS, FLOW and WORKSPACE chips light up in sequence."
+        },
+        "width": 720,
+        "height": 360
+      }
+    },
+    {
+      "slug": "digital-spiral-chamber",
+      "name": "Digital Spiral Chamber",
+      "visibility": "private",
+      "kind": "project",
+      "order": 7,
+      "meta": {
+        "pt": "privado · exposição digital",
+        "en": "private · digital exhibit"
+      },
+      "summary": {
+        "pt": "Exposição digital em inglês sobre espelhos, tempo e percepção: uma sala em nuvem de pontos, uma câmara de espelhos em espiral de alumínio, check-ins de emoção e um relatório anônimo que fica só na memória da página.",
+        "en": "An English digital exhibit on mirrors, time and perception: a first-person point-cloud room, a smooth aluminum spiral mirror chamber, emotion check-ins and an anonymous report kept only in page memory."
+      },
+      "note": {
+        "pt": "Sem cookies, sem analytics, sem upload: a experiência acontece no navegador e o visitante decide o que fazer com o próprio relatório.",
+        "en": "No cookies, no analytics, no upload: the experience runs in the browser, and visitors decide what to do with their own report."
+      },
+      "links": [
+        {
+          "labelPt": "Site",
+          "labelEn": "Site",
+          "url": "https://digital-spiral-chamber.7badger.com"
+        }
+      ],
+      "figure": {
+        "src": {
+          "pt": "/assets/pt-br/digital-spiral-chamber.svg",
+          "en": "/assets/digital-spiral-chamber.svg"
+        },
+        "alt": {
+          "pt": "Digital Spiral Chamber: uma câmara de espelho em espiral de aço dentro de uma sala em nuvem de pontos; um brilho âmbar percorre a espiral enquanto o ponto observador pulsa e os pontos cintilam.",
+          "en": "Digital Spiral Chamber: a steel spiral mirror chamber inside a point-cloud room; an amber highlight travels along the spiral while the observer point pulses and the points twinkle."
+        },
+        "width": 720,
+        "height": 360
+      }
+    }
+  ]
+}

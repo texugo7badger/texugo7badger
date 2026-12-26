@@ -1,0 +1,16 @@
+scripts/
+tests/
+data/
+docs/
+package.json
+package-lock.json
+README.md
+AGENTS.md
+.gitignore
+.vercelignore
+project.md
+opencode.json
+opencode.demigods.json
+dispatch-plan.json
+_delegations/
+.olympus-*

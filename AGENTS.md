@@ -23,3 +23,16 @@ Portfólio estático (PT em `/`, EN em `/en/`) publicado na Vercel em
   capacidades, não stacks exatas de projetos não públicos.
 - Links de doação/suporte canônicos apontam para o apex; nunca cookies
   `Domain=7badger.com`.
+
+## Projetos e doações
+- **Fonte única de verdade:** `data/projects.json` governa o resumo de projetos
+  (slug, ordem, visibilidade, links, figuras); `data/site.json` governa os canais
+  de doação. Não edite os blocos gerados à mão — rode o sincronizador.
+- **Comandos:** `npm test` (suíte `node --test`), `npm run check` (valida que as
+  páginas batem com o manifesto), `npm run privacy` (varredura de privacidade).
+- **Privacidade:** projetos privados (aime+, 7badger, mirante, HOLY FLIP,
+  Digital Spiral Chamber) aparecem só como capacidades — nunca stack, versão,
+  arquitetura, nomes internos ou link de repositório. Projetos públicos
+  (OLYMPUS, SubAlchemy) podem mostrar licença, stack e repositório; links de
+  projetos privados só para os sites públicos na allowlist do sincronizador.
+- **Publicação:** push e deploy continuam exigindo aprovação explícita do dono.

@@ -1,83 +1,99 @@
 <a href="https://texugo.7badger.com/en/"><img src="banner.svg" width="1280" alt="7badger — software engineer and automation builder"></a>
 
-**Software engineer and automation builder — agents, integrations, custom systems.**
+I'm texugo, a software engineer in Brazil. I work at 7badger on AI agents, integrations, and custom systems, and I build my own products on the side.
 
 **Portfolio:** [English](https://texugo.7badger.com/en/) · [Português](https://texugo.7badger.com/)
 
-## What I build
-
-- **Multi-agent workspaces** that plan, dispatch, execute, and verify real projects end to end.
-- **Products of my own**, with their own auth, their own data layer, and their own interaction design.
-- **Custom systems and automations** for real operations — built to keep running after delivery.
-
 ## Projects
 
-**5 projects — 2 with public code.** Every project below has its own animated SVG — the work itself, not a mockup. Repository links only where the repo is public.
+### OLYMPUS
 
-### OLYMPUS — public · AGPL-3.0 · TypeScript · Electron + Next.js
-
-> A ten-god multi-agent workspace: it plans, dispatches, and verifies real projects.
+Public · AGPL-3.0 · TypeScript · Electron + Next.js
 
 **Repo:** [github.com/texugo7badger/OLYMPUS](https://github.com/texugo7badger/OLYMPUS) · **Site:** [olympus.7badger.com](https://olympus.7badger.com)
 
-*Everything OLYMPUS does, I do too. It is organic, alive, always up to date — and always free.*
+A multi-agent workspace. Specialist agents plan a project, run the work in parallel hops, check each artifact, and keep the result in a vault so the next run starts ahead.
 
 <img src="assets/olympus-flow.svg" width="720" alt="OLYMPUS pipeline — five stages pulsing while an amber trace crosses the rail">
 
-### aime+ — private repo
+### 7badger
 
-Anime discovery app: a swipe deck that shapes a living taste profile, an energy budget that decides when it is time to stop watching, and its own auth — no third-party identity provider.
-
-<img src="assets/aime-deck.svg" width="480" alt="aime+ — swipe deck with the taste meter climbing to 87%">
-
-### 7badger — private repo
-
-The studio itself: a software and automation house — custom systems from the database schema to the browser pixel, AI agents for customer service and support (**Faro**, **Guarda**, **Toca**), and pipelines for leads, customers, and operations.
+Private · studio
 
 **Site:** [7badger.com](https://7badger.com)
 
+The software and automation studio: custom systems, AI agents for customer service and support (Faro, Guarda, Toca), and pipelines for leads, customers, and operations.
+
 <img src="assets/badger-signal.svg" width="720" alt="7badger — signal field with a diagonal wave crossing the dot grid">
 
-### SubAlchemy — public · Bun + TypeScript · Stremio subtitle addon
+### aime+
 
-A universal subtitle addon for Stremio plus PC as a server: five sources, on-the-fly conversion of VTT, ASS, SSA, and ZIP, XZ, or GZ files into clean SRT, with TV-safe headers.
+Private
+
+An anime discovery app. You swipe through a deck, the app shapes a taste profile from your picks, and an energy budget tells you when it is time to stop watching. Auth and data layer are built in-house.
+
+<img src="assets/aime-deck.svg" width="480" alt="aime+ — swipe deck with the taste meter climbing to 87%">
+
+### SubAlchemy
+
+Public · MIT · Bun + TypeScript
 
 **Repo:** [github.com/texugo7badger/subalchemy](https://github.com/texugo7badger/subalchemy) · **Site:** [subalchemy.7badger.com](https://subalchemy.7badger.com)
 
+A subtitle addon for Stremio, plus a PC client that runs as a server. It pulls from five sources and converts VTT, ASS, SSA, ZIP, XZ, and GZ files into clean SRT on the fly, with TV-safe headers.
+
 <img src="assets/subalchemy-cc.svg" width="480" alt="SubAlchemy — CC badge pulsing while subtitle bars type in a TV-safe frame">
 
-### mirante — private repo
+### mirante
 
-An AI suite for teachers in the Brazilian public-school system: questions aligned exclusively with the BNCC, annotated answer keys and pedagogical distractors, lesson plans exportable to PDF, and a learning radar by skill. TypeScript, local-first — and one rule above all: *AI supports the teacher and never replaces them.*
+Private
+
+An AI suite for teachers in Brazil's public school system: questions aligned to the BNCC, annotated answer keys and pedagogical distractors, lesson plans you can export to PDF, and a radar of skills by class. It runs local-first, and the teacher stays in charge.
 
 <img src="assets/mirante-radar.svg" width="480" alt="mirante — learning radar with five BNCC skills lit in amber">
 
+### HOLY FLIP
+
+Private · team hub
+
+**Site:** [holyflip.7badger.com](https://holyflip.7badger.com)
+
+A private portal for the HOLY FLIP collective. Each project gets a living GDD, dated decisions, documents, a flow map, and a live workspace with chat, calls, and boards. Laboratório π is the game project; the portal is the team's other project. Access is invite-only.
+
+<img src="assets/holyflip-selo.svg" width="720" alt="HOLY FLIP — a pink and amber seal spins around π while a glyph skateboard flips, beside the HOLY FLIP title and the GDD, DOCS, FLOW and WORKSPACE chips">
+
+### Digital Spiral Chamber
+
+Private · digital exhibit
+
+**Site:** [digital-spiral-chamber.7badger.com](https://digital-spiral-chamber.7badger.com)
+
+An English-language exhibit about mirrors, time, and perception. You walk into a first-person room made of points, sit inside a smooth aluminum spiral mirror chamber, check in with how a moment feels, and leave with an anonymous report that stays in page memory. No cookies, no analytics, no uploads.
+
+<img src="assets/digital-spiral-chamber.svg" width="720" alt="Digital Spiral Chamber — a steel spiral mirror chamber inside a point-cloud room, with an amber highlight travelling along the spiral">
+
 ## How OLYMPUS works
 
-<img src="assets/olympus-flow.svg" width="720" alt="OLYMPUS pipeline — five stages pulsing while an amber trace crosses the rail">
+1. **Plan.** An agent turns the project into a frozen execution plan with acceptance criteria and quality gates.
+2. **Dispatch.** Specialist agents receive signed tasks and run in parallel waves.
+3. **Execute.** Each agent delivers a self-contained artifact, and the spine verifies it deterministically before the next step.
+4. **Remember.** Results go back into the vault, so the next run starts from what the previous one proved.
 
-1. **Plan** — a god composes the project into a frozen execution plan, with quality gates and acceptance criteria.
-2. **Dispatch** — specialist gods receive signed tasks and run in parallel waves.
-3. **Execute in hops** — each god delivers a self-contained artifact; the spine verifies it deterministically.
-4. **Persist memory** — results feed the vault, so the next run starts smarter.
-
-## Languages & levels
-
-Honest, qualitative, and tied to what actually exists here — no invented percentages.
+## Languages
 
 | Language | Level | Where it shows |
 | --- | --- | --- |
-| TypeScript | **production** | OLYMPUS (Electron + Next.js), SubAlchemy (Bun), aime+ app, mirante, 7badger site interaction layer (esbuild) |
-| JavaScript | **production** | 7badger site runtime — canvas scripts, build tooling, and browser interactions in this lane |
-| Docker | **production** | multi-stage images + Traefik deploy for 7badger.com (Dockerfile, compose, healthcheck) |
-| CSS | **production** | token-first design system on the site (graphite layers, a single amber accent) |
-| Rust | **domain** | 7badger.com axum web server — fmt/clippy/test locked in CI, deploy pending |
-| SQL | **domain** | aime+ data layer (SQLite); Postgres schema for studio systems |
-| Python | **study** | automation scripts and experiments; not yet in delivered work |
+| TypeScript | production | OLYMPUS (Electron + Next.js), SubAlchemy (Bun), and this site's interface |
+| JavaScript | production | this site's runtime: canvas, build tooling, and browser interactions |
+| Docker | production | multi-stage images and deploy for the studio infrastructure |
+| CSS | production | token-first design system on the site (graphite layers, a single amber accent) |
+| Rust | domain | studio backend services, with fmt, clippy, and tests locked in CI |
+| SQL | domain | data layer for own products and studio systems |
+| Python | study | automation scripts and experiments; not in delivered work yet |
 
 ## Private work
 
-Beyond what is fixed here, most of my work is private: automation pipelines, AI agents, and internal tools built for real operations. I can walk through each one and what it does in conversation — no client names, and nothing promised without proof.
+Most of my work is private: automation pipelines, support agents, and internal tools for real operations. I can walk through what each one does in a conversation; client names stay out of it.
 
 ## Contact
 
@@ -85,7 +101,5 @@ Beyond what is fixed here, most of my work is private: automation pipelines, AI 
 - **Portfolio:** [English](https://texugo.7badger.com/en/) · [Português](https://texugo.7badger.com/)
 - **Studio:** [7badger.com](https://7badger.com)
 - **SubAlchemy:** [subalchemy.7badger.com](https://subalchemy.7badger.com)
-
----
-
-*Made by hand, like everything that carries the 7badger flag.*
+- **HOLY FLIP:** [holyflip.7badger.com](https://holyflip.7badger.com)
+- **Digital Spiral Chamber:** [digital-spiral-chamber.7badger.com](https://digital-spiral-chamber.7badger.com)

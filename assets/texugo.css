@@ -4,3 +4,139 @@
 .texugo-canvas.is-ready { opacity: 1; }
 html.chat-open .texugo-canvas { opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) { .texugo-canvas { transition: none; } }
+
+/* ---------- apoio / support ---------- */
+.donate {
+  position: relative;
+  isolation: isolate;
+  margin-top: 128px;
+  padding: clamp(28px, 4vw, 44px);
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 140% at 100% 0, rgba(255, 176, 32, 0.06), transparent 46%),
+    var(--surface-2);
+  box-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.9);
+}
+
+/* hairline border gradient: amber at low alpha fading into --line */
+.donate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 176, 32, 0.42), var(--line) 34%, var(--line) 72%, rgba(255, 176, 32, 0.16));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Without mask-composite the pseudo-element would paint a full wash: drop it. */
+@supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .donate::before {
+    display: none;
+  }
+}
+
+.donate-mark {
+  position: absolute;
+  top: clamp(20px, 3vw, 32px);
+  right: clamp(20px, 3vw, 32px);
+  color: var(--muted);
+}
+
+.donate-mark svg {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+
+.donate h2 {
+  max-width: 22ch;
+  margin-top: 18px;
+  padding-right: 72px;
+  font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+.donate .lead {
+  max-width: 58ch;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.donate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.donate-actions .btn {
+  min-height: 48px;
+  padding: 0 22px;
+  transition:
+    transform 160ms var(--ease-out, cubic-bezier(0.2, 0.7, 0.2, 1)),
+    box-shadow 160ms var(--ease-out, cubic-bezier(0.2, 0.7, 0.2, 1)),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.donate-actions .btn:hover {
+  transform: translateY(-2px);
+}
+
+.donate-actions .btn-primary:hover {
+  background: #ffc04d;
+  box-shadow: 0 10px 28px -10px rgba(255, 176, 32, 0.55);
+}
+
+.donate-actions .btn-ghost:hover {
+  border-color: rgba(255, 176, 32, 0.45);
+  background: rgba(255, 176, 32, 0.05);
+  box-shadow: 0 10px 28px -14px rgba(255, 176, 32, 0.35);
+}
+
+.donate-actions .btn:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.donate .mono-note {
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donate-actions .btn {
+    transition: none;
+  }
+  .donate-actions .btn:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .donate {
+    padding: 28px;
+  }
+  .donate h2 {
+    padding-right: 0;
+  }
+  .donate-mark {
+    position: static;
+    margin-bottom: 8px;
+  }
+  .donate-mark svg {
+    width: 48px;
+    height: 48px;
+  }
+}

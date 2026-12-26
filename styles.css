@@ -412,6 +412,11 @@ ol {
   grid-column: span 7;
 }
 
+.project-holyflip,
+.project-digital-spiral-chamber {
+  grid-column: span 6;
+}
+
 .project-mirante {
   grid-column: span 12;
   display: grid;
@@ -699,7 +704,9 @@ tbody td:nth-child(2) {
   .project-olympus,
   .studio-card,
   .project-aime,
-  .project-subalchemy {
+  .project-subalchemy,
+  .project-holyflip,
+  .project-digital-spiral-chamber {
     grid-column: span 6;
   }
 
@@ -771,7 +778,9 @@ tbody td:nth-child(2) {
   .studio-card,
   .project-aime,
   .project-subalchemy,
-  .project-mirante {
+  .project-mirante,
+  .project-holyflip,
+  .project-digital-spiral-chamber {
     grid-column: span 1;
   }
 

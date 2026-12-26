@@ -1,0 +1,13 @@
+node_modules/
+worklog/
+.olympus-*
+.opencode
+opencode.json
+opencode.demigods.json
+dispatch-plan.json
+_delegations/
+project.md
+.vercel
+design-review.json
+.next/
+tsconfig.tsbuildinfo

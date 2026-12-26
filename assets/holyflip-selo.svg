@@ -1,0 +1,132 @@
+<svg role="img" aria-labelledby="hf-t hf-d" xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360">
+  <title id="hf-t">HOLY FLIP — the team seal and the project hub</title>
+  <desc id="hf-d">The pink and amber circular seal spins around π while the glyph skateboard flips; on the right, the HOLY FLIP title and the GDD, DOCS, FLOW and WORKSPACE chips light up in sequence. With reduced motion, the seal and chips appear complete and still.</desc>
+  <defs>
+    <linearGradient id="hf-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#101319"/>
+      <stop offset="100%" stop-color="#0A0B0D"/>
+    </linearGradient>
+    <radialGradient id="hf-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="42%" stop-color="#FF297F" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#FF297F" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion:no-preference){
+
+    @keyframes hf-spin{from{transform:rotate(0deg)} to{transform:rotate(360deg)}}
+    .hf-spin{animation-name:hf-spin;animation-duration:48s;animation-timing-function:linear;animation-iteration-count:infinite}
+    @keyframes hf-flip{0%{transform:rotate(0deg)} 38%{transform:rotate(-360deg)} 100%{transform:rotate(-360deg)}}
+    .hf-flip{animation-name:hf-flip;animation-duration:3.6s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+    @keyframes hf-halo{from{opacity:0.55} to{opacity:1}}
+    .hf-halo{animation-name:hf-halo;animation-duration:3.4s;animation-timing-function:ease-in-out;animation-delay:0s;animation-iteration-count:infinite;animation-direction:alternate;animation-fill-mode:both}
+    @keyframes hf-link{from{opacity:0.3} to{opacity:1}}
+    .hf-link{animation-name:hf-link;animation-duration:1.6s;animation-timing-function:ease-in-out;animation-delay:0s;animation-iteration-count:infinite;animation-direction:alternate;animation-fill-mode:both}
+    @keyframes hf-chip-a{from{opacity:0.45} to{opacity:1}}
+    .hf-chip-a{animation-name:hf-chip-a;animation-duration:4s;animation-timing-function:ease-in-out;animation-delay:0s;animation-iteration-count:infinite;animation-direction:alternate;animation-fill-mode:both}
+    @keyframes hf-chip-b{from{opacity:0.45} to{opacity:1}}
+    .hf-chip-b{animation-name:hf-chip-b;animation-duration:4s;animation-timing-function:ease-in-out;animation-delay:0.4s;animation-iteration-count:infinite;animation-direction:alternate;animation-fill-mode:both}
+    @keyframes hf-chip-c{from{opacity:0.45} to{opacity:1}}
+    .hf-chip-c{animation-name:hf-chip-c;animation-duration:4s;animation-timing-function:ease-in-out;animation-delay:0.8s;animation-iteration-count:infinite;animation-direction:alternate;animation-fill-mode:both}
+    @keyframes hf-chip-d{from{opacity:0.45} to{opacity:1}}
+    .hf-chip-d{animation-name:hf-chip-d;animation-duration:4s;animation-timing-function:ease-in-out;animation-delay:1.2s;animation-iteration-count:infinite;animation-direction:alternate;animation-fill-mode:both}
+
+    }
+  </style>
+  <rect x="0" y="0" width="720" height="360" fill="url(#hf-bg)"/>
+  <text x="36" y="34" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="9.5" letter-spacing="2.4" fill="#FFB020">HOLY FLIP · TEAM HUB</text>
+  <text x="688" y="34" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="9.5" letter-spacing="1.8" text-anchor="end" fill="#9AA0A8">LOOP 8S</text>
+  <circle cx="188" cy="184" r="140" class="hf-halo" fill="url(#hf-halo)"/>
+  <g class="hf-spin">
+    <defs>
+      <g id="nkp1">
+        <rect x="-1.1" y="0" width="2.2" height="7" rx="1" fill="#FF297F" opacity="0.82"/>
+      </g>
+    </defs>
+    <use href="#nkp1" transform="translate(308, 184) rotate(0)"/>
+    <use href="#nkp1" transform="translate(306.779, 201.078) rotate(8.182)"/>
+    <use href="#nkp1" transform="translate(303.139, 217.808) rotate(16.364)"/>
+    <use href="#nkp1" transform="translate(297.156, 233.85) rotate(24.545)"/>
+    <use href="#nkp1" transform="translate(288.95, 248.877) rotate(32.727)"/>
+    <use href="#nkp1" transform="translate(278.69, 262.583) rotate(40.909)"/>
+    <use href="#nkp1" transform="translate(266.583, 274.69) rotate(49.091)"/>
+    <use href="#nkp1" transform="translate(252.877, 284.95) rotate(57.273)"/>
+    <use href="#nkp1" transform="translate(237.85, 293.156) rotate(65.455)"/>
+    <use href="#nkp1" transform="translate(221.808, 299.139) rotate(73.636)"/>
+    <use href="#nkp1" transform="translate(205.078, 302.779) rotate(81.818)"/>
+    <use href="#nkp1" transform="translate(188, 304) rotate(90)"/>
+    <use href="#nkp1" transform="translate(170.922, 302.779) rotate(98.182)"/>
+    <use href="#nkp1" transform="translate(154.192, 299.139) rotate(106.364)"/>
+    <use href="#nkp1" transform="translate(138.15, 293.156) rotate(114.545)"/>
+    <use href="#nkp1" transform="translate(123.123, 284.95) rotate(122.727)"/>
+    <use href="#nkp1" transform="translate(109.417, 274.69) rotate(130.909)"/>
+    <use href="#nkp1" transform="translate(97.31, 262.583) rotate(139.091)"/>
+    <use href="#nkp1" transform="translate(87.05, 248.877) rotate(147.273)"/>
+    <use href="#nkp1" transform="translate(78.844, 233.85) rotate(155.455)"/>
+    <use href="#nkp1" transform="translate(72.861, 217.808) rotate(163.636)"/>
+    <use href="#nkp1" transform="translate(69.221, 201.078) rotate(171.818)"/>
+    <use href="#nkp1" transform="translate(68, 184) rotate(180)"/>
+    <use href="#nkp1" transform="translate(69.221, 166.922) rotate(188.182)"/>
+    <use href="#nkp1" transform="translate(72.861, 150.192) rotate(196.364)"/>
+    <use href="#nkp1" transform="translate(78.844, 134.15) rotate(204.545)"/>
+    <use href="#nkp1" transform="translate(87.05, 119.123) rotate(212.727)"/>
+    <use href="#nkp1" transform="translate(97.31, 105.417) rotate(220.909)"/>
+    <use href="#nkp1" transform="translate(109.417, 93.31) rotate(229.091)"/>
+    <use href="#nkp1" transform="translate(123.123, 83.05) rotate(237.273)"/>
+    <use href="#nkp1" transform="translate(138.15, 74.844) rotate(245.455)"/>
+    <use href="#nkp1" transform="translate(154.192, 68.861) rotate(253.636)"/>
+    <use href="#nkp1" transform="translate(170.922, 65.221) rotate(261.818)"/>
+    <use href="#nkp1" transform="translate(188, 64) rotate(270)"/>
+    <use href="#nkp1" transform="translate(205.078, 65.221) rotate(278.182)"/>
+    <use href="#nkp1" transform="translate(221.808, 68.861) rotate(286.364)"/>
+    <use href="#nkp1" transform="translate(237.85, 74.844) rotate(294.545)"/>
+    <use href="#nkp1" transform="translate(252.877, 83.05) rotate(302.727)"/>
+    <use href="#nkp1" transform="translate(266.583, 93.31) rotate(310.909)"/>
+    <use href="#nkp1" transform="translate(278.69, 105.417) rotate(319.091)"/>
+    <use href="#nkp1" transform="translate(288.95, 119.123) rotate(327.273)"/>
+    <use href="#nkp1" transform="translate(297.156, 134.15) rotate(335.455)"/>
+    <use href="#nkp1" transform="translate(303.139, 150.192) rotate(343.636)"/>
+    <use href="#nkp1" transform="translate(306.779, 166.922) rotate(351.818)"/>
+  </g>
+  <circle cx="188" cy="184" r="104" fill="none" stroke="#FF297F" stroke-width="3"/>
+  <circle cx="188" cy="184" r="92" fill="#17131F" stroke="#FFB020" stroke-width="1.5"/>
+  <circle cx="188" cy="184" r="82" fill="none" stroke="#2A2436" stroke-width="1"/>
+  <text x="188" y="194" font-family="Space Grotesk, Segoe UI, Georgia, serif" font-size="82" font-weight="700" text-anchor="middle" fill="#FFB020">π</text>
+  <g class="hf-flip" style="transform-box:fill-box;transform-origin:center">
+    <rect x="148" y="226" width="80" height="10" rx="5" fill="#FF297F"/>
+    <rect x="157" y="224" width="62" height="2.5" rx="1.2" fill="#FFD23D"/>
+    <circle cx="164" cy="240" r="4.6" fill="#F2F3F5"/>
+    <circle cx="212" cy="240" r="4.6" fill="#F2F3F5"/>
+    <rect x="158" y="212" width="5" height="11" rx="2.5" fill="#FFB020"/>
+    <rect x="171" y="212" width="5" height="11" rx="2.5" fill="#FFB020"/>
+    <rect x="184" y="212" width="5" height="11" rx="2.5" fill="#FFB020"/>
+    <rect x="197" y="212" width="5" height="11" rx="2.5" fill="#FFB020"/>
+    <rect x="210" y="212" width="5" height="11" rx="2.5" fill="#FFB020"/>
+  </g>
+  <text x="188" y="346" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="8.5" letter-spacing="1.8" text-anchor="middle" fill="#7E8794">SEED 6886</text>
+  <line x1="314" y1="184" x2="340" y2="184" class="hf-link" stroke="#FFB020" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 5"/>
+  <text x="348" y="82" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="9.5" letter-spacing="2.4" fill="#FFB020">PROJECT HUB</text>
+  <text x="348" y="122" font-family="Space Grotesk, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.5" fill="#F2F3F5">HOLY FLIP</text>
+  <text x="348" y="148" font-family="Space Grotesk, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#9AA0A8">The team’s private portal.</text>
+  <g class="hf-chip-a">
+    <rect x="348" y="170" width="54" height="28" rx="14" fill="#151821" stroke="#28303C" stroke-width="1.2"/>
+    <text x="375" y="188" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="9" letter-spacing="1.2" text-anchor="middle" fill="#9AA0A8">GDD</text>
+  </g>
+  <g class="hf-chip-b">
+    <rect x="410" y="170" width="60" height="28" rx="14" fill="#151821" stroke="#28303C" stroke-width="1.2"/>
+    <text x="440" y="188" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="9" letter-spacing="1.2" text-anchor="middle" fill="#9AA0A8">DOCS</text>
+  </g>
+  <g class="hf-chip-c">
+    <rect x="478" y="170" width="64" height="28" rx="14" fill="#151821" stroke="#28303C" stroke-width="1.2"/>
+    <text x="510" y="188" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="9" letter-spacing="1.2" text-anchor="middle" fill="#9AA0A8">FLOW</text>
+  </g>
+  <g class="hf-chip-d">
+    <rect x="550" y="170" width="98" height="28" rx="14" fill="#151821" stroke="#FFB020" stroke-width="1.2"/>
+    <text x="599" y="188" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="9" letter-spacing="1.2" text-anchor="middle" fill="#FFB020">WORKSPACE</text>
+  </g>
+  <text x="348" y="232" font-family="Space Grotesk, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#9AA0A8">Each project gets a living GDD, dated decisions,</text>
+  <text x="348" y="250" font-family="Space Grotesk, Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#9AA0A8">documents and a flow map. Access by invite.</text>
+  <line x1="348" y1="278" x2="688" y2="278" stroke="#232A33" stroke-width="1"/>
+  <text x="348" y="304" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="11" letter-spacing="0.6" fill="#FFB020">holyflip.7badger.com</text>
+  <text x="688" y="304" font-family="JetBrains Mono, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" font-size="8.5" letter-spacing="1.4" text-anchor="end" fill="#7E8794">07 / SEAL</text>
+</svg>
