@@ -37,11 +37,11 @@
           "en": "/assets/olympus-flow.svg"
         },
         "alt": {
-          "pt": "Pipeline do OLYMPUS: um projeto entra, três deuses assumem, hops paralelos rodam, a verificação fecha e o resultado é arquivado no vault.",
-          "en": "OLYMPUS pipeline: a project enters, three gods take over, parallel hops run, verification closes, and the result is archived in the vault."
+          "pt": "OLYMPUS: cinco etapas — PLAN, DEUSES, HOPS, VERIFICAÇÃO e VAULT — acendem em sequência enquanto uma faísca âmbar percorre o trilho.",
+          "en": "OLYMPUS: five stages — PLAN, GODS, HOPS, VERIFY and VAULT — light up in sequence while an amber spark runs along the rail."
         },
         "width": 720,
-        "height": 220
+        "height": 360
       },
       "stack": [
         "TypeScript",
@@ -113,11 +113,11 @@
           "en": "/assets/aime-deck.svg"
         },
         "alt": {
-          "pt": "aime+: três cartas de descoberta deslizam em loop enquanto o medidor de perfil de gosto sobe até 87%.",
-          "en": "aime+: three discovery cards slide in a loop while the taste profile meter climbs to 87%."
+          "pt": "aime+: três cartas de descoberta se empilham à direita enquanto o medidor de perfil de gosto sobe e os chips de ritmo, tom e energia acendem.",
+          "en": "aime+: three discovery cards stack on the right while the taste profile meter climbs and the rhythm, tone and energy chips light up."
         },
-        "width": 480,
-        "height": 220
+        "width": 720,
+        "height": 360
       }
     },
     {
@@ -152,11 +152,11 @@
           "en": "/assets/subalchemy-cc.svg"
         },
         "alt": {
-          "pt": "SubAlchemy: selo CC pulsando enquanto barras de legenda digitam dentro de um frame seguro para TV.",
-          "en": "SubAlchemy: a CC badge pulses while subtitle bars type inside a TV-safe frame."
+          "pt": "SubAlchemy: as entradas VTT, ASS, SSA, ZIP, XZ e GZ alimentam um painel de origem que se converte em um painel SRT dentro de uma tela segura para TV.",
+          "en": "SubAlchemy: VTT, ASS, SSA, ZIP, XZ and GZ inputs feed a source panel that converts into an SRT panel inside a TV-safe screen."
         },
-        "width": 480,
-        "height": 270
+        "width": 720,
+        "height": 360
       },
       "stack": [
         "Bun",
@@ -188,11 +188,11 @@
           "en": "/assets/mirante-radar.svg"
         },
         "alt": {
-          "pt": "mirante: radar de quatro anéis varre a BNCC enquanto cinco habilidades acendem em âmbar.",
-          "en": "mirante: a four-ring radar sweeps the BNCC while five skills light up in amber."
+          "pt": "mirante: anéis de radar pulsam sobre um céu de grafite com colinas em camadas, ao lado dos chips BNCC, PAEBES e PDF e das linhas de cobertura.",
+          "en": "mirante: radar rings pulse over a graphite sky with layered hills, beside the BNCC, PAEBES and PDF chips and the coverage lines."
         },
-        "width": 480,
-        "height": 270
+        "width": 720,
+        "height": 360
       }
     },
     {
@@ -264,8 +264,8 @@
           "en": "/assets/digital-spiral-chamber.svg"
         },
         "alt": {
-          "pt": "Digital Spiral Chamber: uma câmara de espelho em espiral de aço dentro de uma sala em nuvem de pontos; um brilho âmbar percorre a espiral enquanto o ponto observador pulsa e os pontos cintilam.",
-          "en": "Digital Spiral Chamber: a steel spiral mirror chamber inside a point-cloud room; an amber highlight travels along the spiral while the observer point pulses and the points twinkle."
+          "pt": "Digital Spiral Chamber: uma câmara de espelho em espiral de aço dentro de uma sala em nuvem de pontos; um brilho âmbar percorre a espiral enquanto os quatro passos da exposição acendem em sequência.",
+          "en": "Digital Spiral Chamber: a steel spiral mirror chamber inside a point-cloud room; an amber highlight travels along the spiral while the four exhibit steps light up in sequence."
         },
         "width": 720,
         "height": 360

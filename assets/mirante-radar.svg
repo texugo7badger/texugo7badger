@@ -1,31 +1,90 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" role="img" aria-labelledby="mr-t mr-d">
-  <title id="mr-t">mirante — learning radar by skill</title>
-  <desc id="mr-d">A four-ring radar sweeps the BNCC; five skills light up in amber, one at a time, and the pulse returns to the center. With reduced motion, the radar appears complete and static.</desc>
-  <rect width="480" height="270" fill="#101014"/>
-  <g transform="translate(150 135)">
-    <g fill="none" stroke="#232A33" stroke-width="1">
-      <circle r="108"/><circle r="78"/><circle r="48"/><circle r="18"/>
-      <path d="M-108 0H108M0-108V108M-76-76L76 76M-76 76L76-76"/>
-    </g>
-    <path d="M0 0L0-108A108 108 0 0 1 76-76Z" fill="#FFB020" opacity="0.10">
-      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="7s" repeatCount="indefinite"/>
-    </path>
-    <g fill="#FFB020">
-      <circle cx="42" cy="-58" r="4.5"><animate attributeName="opacity" values="0.25;1;0.25" dur="3.5s" begin="0s" repeatCount="indefinite"/></circle>
-      <circle cx="-64" cy="-28" r="4"><animate attributeName="opacity" values="0.25;1;0.25" dur="3.5s" begin="0.7s" repeatCount="indefinite"/></circle>
-      <circle cx="66" cy="34" r="4"><animate attributeName="opacity" values="0.25;1;0.25" dur="3.5s" begin="1.4s" repeatCount="indefinite"/></circle>
-      <circle cx="-30" cy="66" r="4.5"><animate attributeName="opacity" values="0.25;1;0.25" dur="3.5s" begin="2.1s" repeatCount="indefinite"/></circle>
-      <circle cx="14" cy="18" r="3"><animate attributeName="opacity" values="0.4;1;0.4" dur="2.2s" repeatCount="indefinite"/></circle>
-    </g>
-    <circle r="6" fill="#F2F3F5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" role="img" aria-labelledby="mr-t mr-d">
+  <title id="mr-t">mirante — teaching material with AI</title>
+  <desc id="mr-d">Radar rings pulse over a graphite sky while BNCC, PAEBES and PDF chips sit beside the coverage lines. With reduced motion, the radar rings and sky appear static.</desc>
+  <defs>
+    <linearGradient id="mr-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121418"/>
+      <stop offset="1" stop-color="#0A0B0D"/>
+    </linearGradient>
+    <clipPath id="mr-sky"><rect x="320" y="40" width="372" height="212"/></clipPath>
+  </defs>
+
+  <style>
+    .mr-f{font-family:'Space Grotesk','Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+    .mr-m{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace}
+    .mr-chip{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:9px;letter-spacing:.8px;text-anchor:middle;fill:#FFB020}
+    .mr-lbl{font-family:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:1.8px;fill:#9AA0A8}
+    .mr-ring{transform-box:fill-box;transform-origin:center}
+    /* Repouso: os três anéis estáticos, igualmente visíveis. */
+    .mr-d1,.mr-d2,.mr-d3{opacity:0}
+    @media (prefers-reduced-motion:no-preference){
+      .mr-r1{animation:mr-r 8s linear infinite}
+      .mr-r2{animation:mr-r 8s linear infinite;animation-delay:-2.666s}
+      .mr-r3{animation:mr-r 8s linear infinite;animation-delay:-5.333s}
+      .mr-glow{animation:mr-g 8s ease-in-out infinite}
+      .mr-d1{animation:mr-d1 8s linear infinite}
+      .mr-d2{animation:mr-d2 8s linear infinite}
+      .mr-d3{animation:mr-d3 8s linear infinite}
+    }
+    /* sonar: cada anel expande e apaga, defasado em 1/3 do loop */
+    @keyframes mr-r{
+      0%{transform:scale(.35);opacity:0}
+      8%{opacity:.5}
+      42%{transform:scale(1.15);opacity:.5}
+      58%,100%{transform:scale(1.35);opacity:0}
+    }
+    @keyframes mr-g{0%,100%{opacity:.12}50%{opacity:.18}}
+    /* cada ponto acende no pico do seu anel */
+    @keyframes mr-d1{0%,4%{opacity:0}12%,90%{opacity:.92}100%{opacity:0}}
+    @keyframes mr-d2{0%,37%{opacity:0}45%,90%{opacity:.92}100%{opacity:0}}
+    @keyframes mr-d3{0%,70%{opacity:0}78%,96%{opacity:.92}100%{opacity:0}}
+  </style>
+
+  <!-- full bleed: sem moldura interna — a borda é da figure -->
+  <rect width="720" height="360" fill="url(#mr-bg)"/>
+
+  <!-- coluna esquerda -->
+  <text x="32" y="46" class="mr-m" font-size="10" letter-spacing="2.6" fill="#FFB020">7BADGER · MIRANTE</text>
+  <text x="32" y="94" class="mr-f" font-size="40" font-weight="700" letter-spacing=".5" fill="#F2F3F5">mirante</text>
+  <text x="32" y="118" class="mr-m" font-size="9.5" letter-spacing="1.4" fill="#9AA0A8">teaching material with AI</text>
+  <line x1="32" y1="136" x2="300" y2="136" stroke="#1C2128"/>
+
+  <text x="32" y="170" class="mr-lbl">COVERAGE</text>
+  <rect class="mr-pill" x="32" y="184" width="56" height="22" rx="11" fill="#FFB020" fill-opacity=".08" stroke="#FFB020" stroke-opacity=".5"/>
+  <text class="mr-chip" x="60" y="198">BNCC</text>
+  <rect class="mr-pill" x="96" y="184" width="62" height="22" rx="11" fill="#FFB020" fill-opacity=".08" stroke="#FFB020" stroke-opacity=".5"/>
+  <text class="mr-chip" x="127" y="198">PAEBES</text>
+  <rect class="mr-pill" x="166" y="184" width="46" height="22" rx="11" fill="#FFB020" fill-opacity=".08" stroke="#FFB020" stroke-opacity=".5"/>
+  <text class="mr-chip" x="189" y="198">PDF</text>
+
+  <text x="32" y="240" class="mr-m" font-size="8.6" letter-spacing=".5" fill="#7E8794">commented questions, 1st to 3rd year</text>
+  <text x="32" y="258" class="mr-m" font-size="8.6" letter-spacing=".5" fill="#7E8794">lesson plans and a radar by skill</text>
+  <text x="32" y="284" class="mr-m" font-size="8.6" letter-spacing=".5" fill="#FFB020" opacity=".85">AI assists the teacher — never replaces</text>
+  <text x="32" y="302" class="mr-m" font-size="8.6" letter-spacing=".5" fill="#7E8794">local-first: data stays at the school</text>
+
+  <text x="686" y="56" class="mr-m" font-size="9.5" letter-spacing="1.8" text-anchor="end" fill="#7E8794">LOOP 8S</text>
+
+  <!-- mirante: céu, anéis de radar e colunas em camadas -->
+  <g clip-path="url(#mr-sky)">
+    <rect class="mr-panel" x="320" y="40" width="372" height="212" fill="#141820"/>
+    <circle class="mr-glow" cx="520" cy="252" r="46" fill="#FFB020" opacity=".12"/>
+    <path d="M474 252a46 46 0 0 1 92 0z" fill="#232A33" stroke="#FFB020" stroke-opacity=".7"/>
+    <circle class="mr-ring mr-r1" cx="520" cy="252" r="70" fill="none" stroke="#FFB020" stroke-opacity=".5"/>
+    <circle class="mr-ring mr-r2" cx="520" cy="252" r="105" fill="none" stroke="#FFB020" stroke-opacity=".35"/>
+    <circle class="mr-ring mr-r3" cx="520" cy="252" r="140" fill="none" stroke="#FFB020" stroke-opacity=".2"/>
+    <circle class="mr-d1" cx="452" cy="216" r="3.5" fill="#FFB020"/>
+    <circle class="mr-d2" cx="596" cy="188" r="3.5" fill="#FFB020"/>
+    <circle class="mr-d3" cx="498" cy="112" r="3.5" fill="#FFB020"/>
+    <!-- colinas em camadas de grafite -->
+    <path d="M320 252c40-30 90-38 130-24l-20 24z" fill="#1A1F26"/>
+    <path d="M692 252c-46-24-96-30-136-16l24 16z" fill="#1A1F26"/>
   </g>
-  <g font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="#9AA0A8">
-    <text x="290" y="82">BNCC / SKILLS</text>
-    <text x="290" y="112" fill="#FFB020">EF07LP04 · 82%</text>
-    <text x="290" y="134">EF08MA06 · 64%</text>
-    <text x="290" y="156">EF09CI03 · 71%</text>
-    <text x="290" y="178">EF06GE02 · 55%</text>
-    <text x="290" y="212" fill="#6F7681">radar by class</text>
-  </g>
-  <style>@media (prefers-reduced-motion: reduce){animate,animateTransform{display:none}}</style>
+  <!-- mirante: deck e pilares (abaixo do recorte do céu) -->
+  <line x1="430" y1="252" x2="610" y2="252" stroke="#2A313B" stroke-width="3"/>
+  <line x1="444" y1="252" x2="444" y2="292" stroke="#232A33" stroke-width="4"/>
+  <line x1="598" y1="252" x2="598" y2="292" stroke="#232A33" stroke-width="4"/>
+  <line x1="521" y1="252" x2="521" y2="300" stroke="#1E242C" stroke-width="3"/>
+  <line x1="404" y1="292" x2="636" y2="292" stroke="#232A33" stroke-width="4"/>
+  <rect class="mr-panel" x="320.5" y="40.5" width="371" height="279" rx="10" fill="none" stroke="#1E242C"/>
+  <line x1="320" y1="252" x2="692" y2="252" stroke="#2A313B"/>
 </svg>
